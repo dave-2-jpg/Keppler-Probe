@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { DEFAULT_CONFIG } from '../celestial/config'
+import { smoothPath, starPath } from '../celestial/shape'
+import { useReveal } from '../reveal'
 import type { RunBundle, Section, TraceEvent } from '../types'
 
 const SIZE = 1000
@@ -18,7 +21,7 @@ interface CrawlState {
   missing: number
   found: number
   tokens: number
-  spiderAt: string | null
+  probeAt: string | null
   trail: string[]
   lastFound: { section: string; names: string[] } | null
 }
@@ -26,7 +29,7 @@ interface CrawlState {
 function fold(events: TraceEvent[], upto: number): CrawlState {
   const s: CrawlState = {
     indexed: new Set(), scores: {}, opened: new Set(), reading: new Set(), read: new Set(), skipped: new Set(),
-    threads: [], missing: 0, found: 0, tokens: 0, spiderAt: null, trail: [], lastFound: null,
+    threads: [], missing: 0, found: 0, tokens: 0, probeAt: null, trail: [], lastFound: null,
   }
   for (let i = 0; i <= upto && i < events.length; i++) {
     const e = events[i]
@@ -49,8 +52,8 @@ function fold(events: TraceEvent[], upto: number): CrawlState {
     else if (e.type === 'missing') s.missing += 1
     if (sid && (e.stage === 'scout' || e.stage === 'read' || e.stage === 'follow') && e.type !== 'scores') {
       const target = e.type === 'prereq' ? e.data.target : sid
-      if (s.spiderAt !== target) {
-        s.spiderAt = target
+      if (s.probeAt !== target) {
+        s.probeAt = target
         s.trail = [...s.trail.slice(-10), target]
       }
     }
@@ -102,6 +105,8 @@ export default function CrawlReplay({ run, onOpenSky }: { run: RunBundle; onOpen
   const [speed, setSpeed] = useState(1)
   const [hover, setHover] = useState<string | null>(null)
   const logRef = useRef<HTMLOListElement>(null)
+  const sideRef = useRef<HTMLDivElement>(null)
+  useReveal(sideRef)
   const state = useMemo(() => fold(trace, i), [trace, i])
   const done = i >= trace.length - 1
 
@@ -113,13 +118,15 @@ export default function CrawlReplay({ run, onOpenSky }: { run: RunBundle; onOpen
   }, [i, playing, speed, done, trace])
 
   useEffect(() => {
-    logRef.current?.lastElementChild?.scrollIntoView({ block: 'nearest' })
+    // Scroll only the log itself, never the page or the crawl column around it.
+    const log = logRef.current
+    if (log) log.scrollTop = log.scrollHeight
   }, [i])
 
-  const spider = state.spiderAt ? pos.get(state.spiderAt) : undefined
-  const sx = spider?.x ?? C
-  const sy = spider?.y ?? C
-  const ang = spider ? (Math.atan2(sy - C, sx - C) * 180) / Math.PI + 90 : 0
+  const probe = state.probeAt ? pos.get(state.probeAt) : undefined
+  const sx = probe?.x ?? C
+  const sy = probe?.y ?? C
+  const trailPts = state.trail.map((id) => pos.get(id)).filter((p): p is Pos => !!p)
   const maxScore = Math.max(0.001, ...Object.values(state.scores))
   const rings = [1, 2, 3].map((lvl) =>
     sections.filter((s) => s.level === lvl || (lvl === 1 && !s.parent)).map((s) => pos.get(s.id)!).filter(Boolean).sort((a, b) => a.a - b.a),
@@ -133,15 +140,20 @@ export default function CrawlReplay({ run, onOpenSky }: { run: RunBundle; onOpen
         <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="web">
           <defs>
             <radialGradient id="hub">
-              <stop offset="0%" stopColor="#9fd0ff" stopOpacity="0.5" />
-              <stop offset="100%" stopColor="#9fd0ff" stopOpacity="0" />
+              <stop offset="0%" stopColor="#3ee6c4" stopOpacity="0.35" />
+              <stop offset="100%" stopColor="#3ee6c4" stopOpacity="0" />
             </radialGradient>
             <filter id="glow"><feGaussianBlur stdDeviation="4" /></filter>
+            <radialGradient id="probe-glow">
+              <stop offset="0%" stopColor="#3ee6c4" stopOpacity="0.55" />
+              <stop offset="45%" stopColor="#3ee6c4" stopOpacity="0.14" />
+              <stop offset="100%" stopColor="#3ee6c4" stopOpacity="0" />
+            </radialGradient>
           </defs>
           <circle cx={C} cy={C} r={60} fill="url(#hub)" />
           {/* decorative capture spiral */}
           {[60, 100, 140, 230, 350, 455].map((r) => (
-            <circle key={r} cx={C} cy={C} r={r} className="silk faint" />
+            <circle key={r} cx={C} cy={C} r={r} className="silk faint" data-avoid={r === 455 ? 'circle' : undefined} />
           ))}
           {rings.map((ring, k) =>
             ring.length > 2 ? (
@@ -164,10 +176,11 @@ export default function CrawlReplay({ run, onOpenSky }: { run: RunBundle; onOpen
               <path key={k} d={`M${a.x},${a.y} Q${C},${C} ${b.x},${b.y}`} className="prereq-thread" />
             )
           })}
-          {/* spider trail */}
-          {state.trail.length > 1 && (
-            <polyline points={state.trail.map((id) => pos.get(id)).filter(Boolean).map((p) => `${p!.x},${p!.y}`).join(' ')} className="trail" />
-          )}
+          {/* probe trail: the constellation it has traced so far */}
+          {trailPts.length > 1 && <path d={smoothPath(trailPts)} className="trail" />}
+          {trailPts.slice(0, -1).map((p, k) => (
+            <circle key={`${state.trail[k]}-${k}`} cx={p.x} cy={p.y} r={2.4} className="trail-node" />
+          ))}
           {/* sections */}
           {sections.map((s) => {
             const p = pos.get(s.id)!
@@ -202,7 +215,7 @@ export default function CrawlReplay({ run, onOpenSky }: { run: RunBundle; onOpen
             const lx = C + Math.cos(p.a) * 475
             const ly = C + Math.sin(p.a) * 475
             return (
-              <text key={s.id} x={lx} y={ly} className="ch-label" textAnchor={Math.cos(p.a) > 0.2 ? 'start' : Math.cos(p.a) < -0.2 ? 'end' : 'middle'}>
+              <text key={s.id} x={lx} y={ly} className="ch-label" data-avoid textAnchor={Math.cos(p.a) > 0.2 ? 'start' : Math.cos(p.a) < -0.2 ? 'end' : 'middle'}>
                 {s.title.length > 34 ? s.title.slice(0, 33) + '…' : s.title}
               </text>
             )
@@ -217,26 +230,16 @@ export default function CrawlReplay({ run, onOpenSky }: { run: RunBundle; onOpen
               ))}
             </g>
           )}
-          {/* the probe spider */}
-          <g className="spider" style={{ transform: `translate(${sx}px, ${sy}px) rotate(${ang}deg)` }}>
-            <line x1={0} y1={0} x2={0} y2={-30} className="dragline" />
-            {[-1, 1].map((side) =>
-              [0, 1, 2, 3].map((k) => (
-                <path
-                  key={`${side}${k}`}
-                  className={`leg leg${k}`}
-                  d={`M0,${-4 + k * 3} q${side * 9},${-8 + k * 4} ${side * 15},${-2 + k * 7}`}
-                />
-              )),
-            )}
-            <ellipse cx={0} cy={5} rx={6} ry={8} className="abdomen" />
-            <circle cx={0} cy={-5} r={4.5} className="head" />
-            <circle cx={-1.8} cy={-7} r={1} className="eye" />
-            <circle cx={1.8} cy={-7} r={1} className="eye" />
+          {/* the probe: a star marking the section being worked on */}
+          <g className="probe" style={{ transform: `translate(${sx}px, ${sy}px)` }}>
+            <circle r={30} fill="url(#probe-glow)" />
+            <g className="probe-spin">
+              <path d={starPath(DEFAULT_CONFIG.starPoints, 11)} className="probe-star" />
+            </g>
           </g>
         </svg>
         {hovered && (
-          <div className="sec-tip">
+          <div className="sec-tip" data-avoid>
             <b>{hovered.title}</b>
             <div className="muted">pp. {hovered.page_start}–{hovered.page_end} · {hovered.tokens.toLocaleString()} tokens · {hovered.equation_count} equations</div>
             {hovered.summary && <div>{hovered.summary}</div>}
@@ -249,15 +252,15 @@ export default function CrawlReplay({ run, onOpenSky }: { run: RunBundle; onOpen
         )}
       </div>
 
-      <div className="crawl-side">
-        <div className="goal"><span className="muted">Goal</span><div>{manifest.goal}</div></div>
-        <div className="stats">
+      <div className="crawl-side" data-avoid ref={sideRef}>
+        <div className="goal reveal"><span className="label">Goal</span><h2 className="ink-heading"><span className="ink">{manifest.goal}</span></h2></div>
+        <div className="stats reveal">
           <div><b>{state.read.size}</b><span>sections read</span></div>
           <div><b>{sections.length - state.read.size}</b><span>never read</span></div>
           <div><b>{state.found}</b><span>bodies found</span></div>
           <div><b>{Math.round((100 * state.tokens) / manifest.budget_tokens)}%</b><span>of budget</span></div>
         </div>
-        <div className="controls">
+        <div className="controls reveal">
           <button onClick={() => { if (done) setI(0); setPlaying(!playing || done) }}>{playing && !done ? '❚❚ Pause' : done ? '↺ Replay' : '▶ Play'}</button>
           <button onClick={() => setI((x) => Math.min(trace.length - 1, x + 1))} disabled={done}>Step ›</button>
           <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>
@@ -265,7 +268,7 @@ export default function CrawlReplay({ run, onOpenSky }: { run: RunBundle; onOpen
           </select>
         </div>
         <input type="range" min={0} max={trace.length - 1} value={i} onChange={(e) => { setI(Number(e.target.value)); setPlaying(false) }} className="scrub" />
-        <div className="legend-row">
+        <div className="legend-row reveal">
           <span><i className="sec-key unseen" /> not yet seen</span>
           <span><i className="sec-key indexed" /> indexed</span>
           <span><i className="sec-key reading" /> reading</span>

@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import { useReveal } from '../reveal'
 import type { Body, RunBundle } from '../types'
 import { BODY_LABEL, matchesQuery, studyPath, useProgress } from '../study'
 import { layoutSky } from './layout'
@@ -23,6 +24,8 @@ export default function ConstellationView({ run }: { run: RunBundle }) {
   const [progress, setProgress] = useState<ProgressFilter>('all')
   const [pathFor, setPathFor] = useState<string | null>(null)
   const [showAllLinks, setShowAllLinks] = useState(false)
+  const sideRef = useRef<HTMLElement>(null)
+  useReveal(sideRef)
 
   const chapters = layout.constellations
   const filtered = useMemo(() => {
@@ -56,8 +59,8 @@ export default function ConstellationView({ run }: { run: RunBundle }) {
 
   return (
     <div className="constellation">
-      <aside className="sidebar">
-        <div className="search">
+      <aside className="sidebar" data-avoid data-scroll-root ref={sideRef}>
+        <div className="search reveal">
           <input placeholder="Search theorems, concepts, formulas…" value={query} onChange={(e) => setQuery(e.target.value)} />
           {results.length > 0 && (
             <ul className="results">
@@ -73,7 +76,7 @@ export default function ConstellationView({ run }: { run: RunBundle }) {
           )}
         </div>
 
-        <div className="group">
+        <div className="group reveal">
           <label>Constellation (chapter)</label>
           <select value={chapter} onChange={(e) => setChapter(e.target.value)}>
             <option value="all">All chapters</option>
@@ -83,7 +86,7 @@ export default function ConstellationView({ run }: { run: RunBundle }) {
           </select>
         </div>
 
-        <div className="group">
+        <div className="group reveal">
           <label>Show</label>
           {BODIES.map((b) => (
             <label key={b} className="check">
@@ -106,7 +109,7 @@ export default function ConstellationView({ run }: { run: RunBundle }) {
           </label>
         </div>
 
-        <div className="group">
+        <div className="group reveal">
           <label>Progress · {learned}/{studyable} learned</label>
           <div className="meter"><div style={{ width: `${studyable ? (100 * learned) / studyable : 0}%` }} /></div>
           <div className="seg">
@@ -118,13 +121,13 @@ export default function ConstellationView({ run }: { run: RunBundle }) {
           </div>
         </div>
 
-        <div className="group legend">
+        <div className="group legend reveal">
           <label>How to read the sky</label>
           <p>Each <b>coloured nebula</b> is a chapter. <b>Lines between stars</b> mean “needs this first”. Click any body to study it; scroll to zoom, drag to pan.</p>
         </div>
       </aside>
 
-      <div className="sky">
+      <div className="sky" data-avoid>
         <SkyMap
           layout={layout}
           graph={graph}
@@ -138,7 +141,7 @@ export default function ConstellationView({ run }: { run: RunBundle }) {
           onSelect={setSelectedId}
         />
         {path && (
-          <div className="path-banner">
+          <div className="path-banner" data-avoid>
             Study path to <b>{graph.nodes.find((n) => n.id === pathFor)?.name}</b>: {path.length} steps, follow the numbers.
             <button onClick={() => setPathFor(null)}>Clear</button>
           </div>
@@ -147,6 +150,7 @@ export default function ConstellationView({ run }: { run: RunBundle }) {
 
       {selected && (
         <NodePanel
+          key={selected.id}
           node={selected}
           graph={graph}
           manifest={manifest}

@@ -1,5 +1,6 @@
 import katex from 'katex'
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
+import { useReveal } from '../reveal'
 import type { GNode, Graph, RunManifest, Section } from '../types'
 import { BODY_LABEL, KIND_LABEL, dependents, prerequisites, type Progress } from '../study'
 
@@ -39,16 +40,18 @@ export default function NodePanel(p: Props) {
   const section = n.section_id ? p.sections.get(n.section_id) : undefined
   const doc = p.manifest.documents.find((d) => d.id === n.doc_id)
   const wantsWording = ['theorem', 'definition', 'formula'].includes(n.kind)
+  const ref = useRef<HTMLElement>(null)
+  useReveal(ref)
 
   return (
-    <aside className="panel">
+    <aside className={`panel kind-${n.kind}`} data-avoid data-scroll-root ref={ref}>
       <button className="close" onClick={p.onClose} aria-label="Close">×</button>
       <div className="panel-kind">
         <span className={`dot body-${n.body}`} /> {KIND_LABEL[n.kind]}
         {n.stub ? ' · not found in the book' : ''}
         <span className="importance" title="Exam importance (1-5)">{'★'.repeat(n.importance)}{'☆'.repeat(5 - n.importance)}</span>
       </div>
-      <h2>{n.name}</h2>
+      <h2 className="ink-heading"><span className="ink">{n.name}</span></h2>
       {n.aliases.length > 0 && <div className="aliases">also: {n.aliases.join(', ')}</div>}
       <div className="where">
         {chapter && <span>{chapter.title}</span>}
@@ -59,13 +62,13 @@ export default function NodePanel(p: Props) {
       <div className="body-label">{BODY_LABEL[n.body]}</div>
 
       {n.verbatim_status === 'verified' && n.verbatim && (
-        <section>
+        <section className={`block block-${n.kind} reveal`}>
           <h3>Exact wording <span className="badge ok">✓ matched to PDF p. {n.source_page}</span></h3>
           <blockquote>{n.verbatim}</blockquote>
         </section>
       )}
       {n.verbatim_status === 'unverified' && (
-        <section>
+        <section className={`block block-${n.kind} reveal`}>
           <h3>Exact wording <span className="badge warn">not verified</span></h3>
           <p className="muted">
             The agent's copy of this statement could not be found in the PDF's text on p. {n.source_page} (often
@@ -80,27 +83,27 @@ export default function NodePanel(p: Props) {
         </section>
       )}
       {n.verbatim_status === 'none' && wantsWording && !n.stub && (
-        <section>
+        <section className={`block block-${n.kind} reveal`}>
           <h3>Exact wording</h3>
           <p className="muted">No statement was extracted for this item.</p>
         </section>
       )}
 
       {n.latex && (
-        <section>
+        <section className={`block block-${n.kind} reveal`}>
           <h3>Formula <span className="badge ai">AI-rendered</span></h3>
           <Latex tex={n.latex} />
         </section>
       )}
 
       {n.plain_english && (
-        <section>
+        <section className="reveal">
           <h3>In plain English <span className="badge ai">AI-written</span></h3>
           <p>{n.plain_english}</p>
         </section>
       )}
 
-      <section className="progress-buttons">
+      <section className="progress-buttons reveal">
         <button className={p.mark === 'learned' ? 'on learned' : ''} onClick={() => p.onMark(p.mark === 'learned' ? null : 'learned')}>
           ✓ Learned
         </button>
@@ -109,7 +112,7 @@ export default function NodePanel(p: Props) {
         </button>
       </section>
 
-      <section>
+      <section className="reveal">
         <h3>Study path</h3>
         {p.path ? (
           <>
@@ -136,7 +139,7 @@ export default function NodePanel(p: Props) {
       </section>
 
       {prereqs.length > 0 && (
-        <section>
+        <section className="reveal">
           <h3>Depends on</h3>
           <div className="chips">
             {prereqs.map((x) => (
@@ -148,7 +151,7 @@ export default function NodePanel(p: Props) {
         </section>
       )}
       {needed.length > 0 && (
-        <section>
+        <section className="reveal">
           <h3>Needed for</h3>
           <div className="chips">
             {needed.map((x) => (
@@ -160,7 +163,7 @@ export default function NodePanel(p: Props) {
         </section>
       )}
       {others.length > 0 && (
-        <section>
+        <section className="reveal">
           <h3>Other links</h3>
           <ul className="links">
             {others.map((e, i) => {

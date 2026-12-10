@@ -1,5 +1,6 @@
 import { forceCollide, forceLink, forceManyBody, forceRadial, forceSimulation, forceX, forceY } from 'd3-force'
 import type { SimulationLinkDatum, SimulationNodeDatum } from 'd3-force'
+import { ACCENT_LIST } from '../celestial/config'
 import type { Graph, GNode, Section } from '../types'
 
 export interface Placed {
@@ -15,7 +16,8 @@ export interface Constellation {
   id: string
   title: string
   docId: string
-  hue: number
+  /** Accent colour as "r,g,b". */
+  color: string
   x: number
   y: number
   r: number
@@ -85,7 +87,7 @@ export function layoutSky(graph: Graph, sections: Section[], docTitles: Record<s
         id: c.id,
         title: c.title,
         docId,
-        hue: (di * 67 + i * (360 / Math.max(1, chs.length))) % 360,
+        color: ACCENT_LIST[(di + i) % ACCENT_LIST.length],
         x: gxCenter + Math.cos(a) * ringR,
         y: Math.sin(a) * ringR,
         r: 90 + size * 40,
