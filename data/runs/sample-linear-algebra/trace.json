@@ -1,0 +1,645 @@
+[
+ {
+  "seq": 0,
+  "stage": "parse",
+  "type": "doc",
+  "message": "Parsed “Sample: Linear Algebra Notes”: 110 pages, 12 sections (PDF bookmarks)",
+  "section_id": null,
+  "data": {}
+ },
+ {
+  "seq": 1,
+  "stage": "index",
+  "type": "start",
+  "message": "Indexing 12 of 12 sections (0 cached)",
+  "section_id": null,
+  "data": {}
+ },
+ {
+  "seq": 2,
+  "stage": "index",
+  "type": "indexed",
+  "message": "Indexed “1 Vectors and Matrices”",
+  "section_id": "sample-linear-algebra:c1",
+  "data": {
+   "summary": "Sample summary of Vectors and Matrices."
+  }
+ },
+ {
+  "seq": 3,
+  "stage": "index",
+  "type": "indexed",
+  "message": "Indexed “1.1 Vectors”",
+  "section_id": "sample-linear-algebra:c1s1",
+  "data": {
+   "summary": "Sample summary of Vectors."
+  }
+ },
+ {
+  "seq": 4,
+  "stage": "index",
+  "type": "indexed",
+  "message": "Indexed “1.2 Matrix Multiplication”",
+  "section_id": "sample-linear-algebra:c1s2",
+  "data": {
+   "summary": "Sample summary of Matrix Multiplication."
+  }
+ },
+ {
+  "seq": 5,
+  "stage": "index",
+  "type": "indexed",
+  "message": "Indexed “1.3 History Notes”",
+  "section_id": "sample-linear-algebra:c1s3",
+  "data": {
+   "summary": "Sample summary of History Notes."
+  }
+ },
+ {
+  "seq": 6,
+  "stage": "index",
+  "type": "indexed",
+  "message": "Indexed “2 Linear Systems”",
+  "section_id": "sample-linear-algebra:c2",
+  "data": {
+   "summary": "Sample summary of Linear Systems."
+  }
+ },
+ {
+  "seq": 7,
+  "stage": "index",
+  "type": "indexed",
+  "message": "Indexed “2.1 Gaussian Elimination”",
+  "section_id": "sample-linear-algebra:c2s1",
+  "data": {
+   "summary": "Sample summary of Gaussian Elimination."
+  }
+ },
+ {
+  "seq": 8,
+  "stage": "index",
+  "type": "indexed",
+  "message": "Indexed “2.2 Rank and Invertibility”",
+  "section_id": "sample-linear-algebra:c2s2",
+  "data": {
+   "summary": "Sample summary of Rank and Invertibility."
+  }
+ },
+ {
+  "seq": 9,
+  "stage": "index",
+  "type": "indexed",
+  "message": "Indexed “2.3 Determinants”",
+  "section_id": "sample-linear-algebra:c2s3",
+  "data": {
+   "summary": "Sample summary of Determinants."
+  }
+ },
+ {
+  "seq": 10,
+  "stage": "index",
+  "type": "indexed",
+  "message": "Indexed “3 Eigenvalues”",
+  "section_id": "sample-linear-algebra:c3",
+  "data": {
+   "summary": "Sample summary of Eigenvalues."
+  }
+ },
+ {
+  "seq": 11,
+  "stage": "index",
+  "type": "indexed",
+  "message": "Indexed “3.1 Eigenvalues and Eigenvectors”",
+  "section_id": "sample-linear-algebra:c3s1",
+  "data": {
+   "summary": "Sample summary of Eigenvalues and Eigenvectors."
+  }
+ },
+ {
+  "seq": 12,
+  "stage": "index",
+  "type": "indexed",
+  "message": "Indexed “3.2 Diagonalization”",
+  "section_id": "sample-linear-algebra:c3s2",
+  "data": {
+   "summary": "Sample summary of Diagonalization."
+  }
+ },
+ {
+  "seq": 13,
+  "stage": "index",
+  "type": "indexed",
+  "message": "Indexed “3.3 The Spectral Theorem”",
+  "section_id": "sample-linear-algebra:c3s3",
+  "data": {
+   "summary": "Sample summary of The Spectral Theorem."
+  }
+ },
+ {
+  "seq": 14,
+  "stage": "scout",
+  "type": "scores",
+  "message": "Scout scored every section",
+  "section_id": null,
+  "data": {
+   "scores": {
+    "sample-linear-algebra:c1": {
+     "sem": 0.0,
+     "kw": 0.0,
+     "eq": 0.0,
+     "idx": 0.0,
+     "score": 1.1
+    },
+    "sample-linear-algebra:c1s1": {
+     "sem": 0.0,
+     "kw": 0.0,
+     "eq": 0.0,
+     "idx": 0.0,
+     "score": 0.9
+    },
+    "sample-linear-algebra:c1s2": {
+     "sem": 0.0,
+     "kw": 0.0,
+     "eq": 0.0,
+     "idx": 0.0,
+     "score": 1.3
+    },
+    "sample-linear-algebra:c1s3": {
+     "sem": 0.0,
+     "kw": 0.0,
+     "eq": 0.0,
+     "idx": 0.0,
+     "score": 0.2
+    },
+    "sample-linear-algebra:c2": {
+     "sem": 0.0,
+     "kw": 0.0,
+     "eq": 0.0,
+     "idx": 0.0,
+     "score": 2.2
+    },
+    "sample-linear-algebra:c2s1": {
+     "sem": 0.0,
+     "kw": 0.0,
+     "eq": 0.0,
+     "idx": 0.0,
+     "score": 1.4
+    },
+    "sample-linear-algebra:c2s2": {
+     "sem": 0.0,
+     "kw": 0.0,
+     "eq": 0.0,
+     "idx": 0.0,
+     "score": 2.0
+    },
+    "sample-linear-algebra:c2s3": {
+     "sem": 0.0,
+     "kw": 0.0,
+     "eq": 0.0,
+     "idx": 0.0,
+     "score": 2.4
+    },
+    "sample-linear-algebra:c3": {
+     "sem": 0.0,
+     "kw": 0.0,
+     "eq": 0.0,
+     "idx": 0.0,
+     "score": 3.4
+    },
+    "sample-linear-algebra:c3s1": {
+     "sem": 0.0,
+     "kw": 0.0,
+     "eq": 0.0,
+     "idx": 0.0,
+     "score": 3.6
+    },
+    "sample-linear-algebra:c3s2": {
+     "sem": 0.0,
+     "kw": 0.0,
+     "eq": 0.0,
+     "idx": 0.0,
+     "score": 3.8
+    },
+    "sample-linear-algebra:c3s3": {
+     "sem": 0.0,
+     "kw": 0.0,
+     "eq": 0.0,
+     "idx": 0.0,
+     "score": 3.7
+    }
+   }
+  }
+ },
+ {
+  "seq": 15,
+  "stage": "scout",
+  "type": "open",
+  "message": "Opening “3 Eigenvalues” into 3 subsections",
+  "section_id": "sample-linear-algebra:c3",
+  "data": {
+   "children": [
+    "sample-linear-algebra:c3s1",
+    "sample-linear-algebra:c3s2",
+    "sample-linear-algebra:c3s3"
+   ]
+  }
+ },
+ {
+  "seq": 16,
+  "stage": "read",
+  "type": "start",
+  "message": "Reading “3.2 Diagonalization” (p. 85–97)",
+  "section_id": "sample-linear-algebra:c3s2",
+  "data": {
+   "reason": "score",
+   "depth": 0,
+   "tokens": 7800
+  }
+ },
+ {
+  "seq": 17,
+  "stage": "read",
+  "type": "done",
+  "message": "Found 2 new nodes in “3.2 Diagonalization”",
+  "section_id": "sample-linear-algebra:c3s2",
+  "data": {
+   "new_nodes": [
+    "diagonalization",
+    "diag-example"
+   ],
+   "names": [
+    "Diagonalization theorem",
+    "Diagonalizing a 2×2 matrix"
+   ],
+   "vision": false,
+   "flagged": false,
+   "errors": []
+  }
+ },
+ {
+  "seq": 18,
+  "stage": "read",
+  "type": "start",
+  "message": "Reading “3.3 The Spectral Theorem” (p. 98–110)",
+  "section_id": "sample-linear-algebra:c3s3",
+  "data": {
+   "reason": "score",
+   "depth": 0,
+   "tokens": 7800
+  }
+ },
+ {
+  "seq": 19,
+  "stage": "read",
+  "type": "done",
+  "message": "Found 2 new nodes in “3.3 The Spectral Theorem”",
+  "section_id": "sample-linear-algebra:c3s3",
+  "data": {
+   "new_nodes": [
+    "symmetric-matrix",
+    "spectral-theorem"
+   ],
+   "names": [
+    "Symmetric matrix",
+    "Spectral theorem"
+   ],
+   "vision": false,
+   "flagged": false,
+   "errors": []
+  }
+ },
+ {
+  "seq": 20,
+  "stage": "read",
+  "type": "start",
+  "message": "Reading “3.1 Eigenvalues and Eigenvectors” (p. 71–84)",
+  "section_id": "sample-linear-algebra:c3s1",
+  "data": {
+   "reason": "score",
+   "depth": 0,
+   "tokens": 8400
+  }
+ },
+ {
+  "seq": 21,
+  "stage": "read",
+  "type": "done",
+  "message": "Found 2 new nodes in “3.1 Eigenvalues and Eigenvectors”",
+  "section_id": "sample-linear-algebra:c3s1",
+  "data": {
+   "new_nodes": [
+    "eigenvalue",
+    "characteristic-polynomial"
+   ],
+   "names": [
+    "Eigenvalue and eigenvector",
+    "Characteristic polynomial"
+   ],
+   "vision": false,
+   "flagged": false,
+   "errors": []
+  }
+ },
+ {
+  "seq": 22,
+  "stage": "scout",
+  "type": "open",
+  "message": "Opening “2 Linear Systems” into 3 subsections",
+  "section_id": "sample-linear-algebra:c2",
+  "data": {
+   "children": [
+    "sample-linear-algebra:c2s1",
+    "sample-linear-algebra:c2s2",
+    "sample-linear-algebra:c2s3"
+   ]
+  }
+ },
+ {
+  "seq": 23,
+  "stage": "follow",
+  "type": "prereq",
+  "message": "Prerequisite “invertible-matrix-theorem” → queued “2.2 Rank and Invertibility”",
+  "section_id": "sample-linear-algebra:c3s2",
+  "data": {
+   "prereq": "invertible-matrix-theorem",
+   "target": "sample-linear-algebra:c2s2",
+   "depth": 1
+  }
+ },
+ {
+  "seq": 24,
+  "stage": "follow",
+  "type": "prereq",
+  "message": "Prerequisite “determinant” → queued “2.3 Determinants”",
+  "section_id": "sample-linear-algebra:c3s1",
+  "data": {
+   "prereq": "determinant",
+   "target": "sample-linear-algebra:c2s3",
+   "depth": 1
+  }
+ },
+ {
+  "seq": 25,
+  "stage": "read",
+  "type": "start",
+  "message": "Reading “2.3 Determinants” (p. 59–70)",
+  "section_id": "sample-linear-algebra:c2s3",
+  "data": {
+   "reason": "score",
+   "depth": 0,
+   "tokens": 7200
+  }
+ },
+ {
+  "seq": 26,
+  "stage": "read",
+  "type": "done",
+  "message": "Found 2 new nodes in “2.3 Determinants”",
+  "section_id": "sample-linear-algebra:c2s3",
+  "data": {
+   "new_nodes": [
+    "determinant",
+    "det-product-rule"
+   ],
+   "names": [
+    "Determinant",
+    "Product rule for determinants"
+   ],
+   "vision": false,
+   "flagged": false,
+   "errors": []
+  }
+ },
+ {
+  "seq": 27,
+  "stage": "read",
+  "type": "start",
+  "message": "Reading “2.2 Rank and Invertibility” (p. 45–58)",
+  "section_id": "sample-linear-algebra:c2s2",
+  "data": {
+   "reason": "score",
+   "depth": 0,
+   "tokens": 8400
+  }
+ },
+ {
+  "seq": 28,
+  "stage": "read",
+  "type": "done",
+  "message": "Found 2 new nodes in “2.2 Rank and Invertibility”",
+  "section_id": "sample-linear-algebra:c2s2",
+  "data": {
+   "new_nodes": [
+    "rank",
+    "invertible-matrix-theorem"
+   ],
+   "names": [
+    "Rank",
+    "Invertible Matrix Theorem"
+   ],
+   "vision": false,
+   "flagged": false,
+   "errors": []
+  }
+ },
+ {
+  "seq": 29,
+  "stage": "follow",
+  "type": "prereq",
+  "message": "Prerequisite “rank” → queued “2.1 Gaussian Elimination”",
+  "section_id": "sample-linear-algebra:c2s2",
+  "data": {
+   "prereq": "rank",
+   "target": "sample-linear-algebra:c2s1",
+   "depth": 1
+  }
+ },
+ {
+  "seq": 30,
+  "stage": "read",
+  "type": "start",
+  "message": "Reading “2.1 Gaussian Elimination” (p. 31–44)",
+  "section_id": "sample-linear-algebra:c2s1",
+  "data": {
+   "reason": "score",
+   "depth": 0,
+   "tokens": 8400
+  }
+ },
+ {
+  "seq": 31,
+  "stage": "read",
+  "type": "done",
+  "message": "Found 3 new nodes in “2.1 Gaussian Elimination”",
+  "section_id": "sample-linear-algebra:c2s1",
+  "data": {
+   "new_nodes": [
+    "gaussian-elimination",
+    "row-echelon-form",
+    "elimination-example"
+   ],
+   "names": [
+    "Gaussian elimination",
+    "Row echelon form",
+    "Solving a 3×3 system"
+   ],
+   "vision": false,
+   "flagged": false,
+   "errors": []
+  }
+ },
+ {
+  "seq": 32,
+  "stage": "scout",
+  "type": "open",
+  "message": "Opening “1 Vectors and Matrices” into 3 subsections",
+  "section_id": "sample-linear-algebra:c1",
+  "data": {
+   "children": [
+    "sample-linear-algebra:c1s1",
+    "sample-linear-algebra:c1s2",
+    "sample-linear-algebra:c1s3"
+   ]
+  }
+ },
+ {
+  "seq": 33,
+  "stage": "follow",
+  "type": "prereq",
+  "message": "Prerequisite “matrix” → queued “1.2 Matrix Multiplication”",
+  "section_id": "sample-linear-algebra:c2s1",
+  "data": {
+   "prereq": "matrix",
+   "target": "sample-linear-algebra:c1s2",
+   "depth": 1
+  }
+ },
+ {
+  "seq": 34,
+  "stage": "read",
+  "type": "start",
+  "message": "Reading “1.2 Matrix Multiplication” (p. 10–20)",
+  "section_id": "sample-linear-algebra:c1s2",
+  "data": {
+   "reason": "score",
+   "depth": 0,
+   "tokens": 6600
+  }
+ },
+ {
+  "seq": 35,
+  "stage": "read",
+  "type": "done",
+  "message": "Found 2 new nodes in “1.2 Matrix Multiplication”",
+  "section_id": "sample-linear-algebra:c1s2",
+  "data": {
+   "new_nodes": [
+    "matrix",
+    "matrix-multiplication"
+   ],
+   "names": [
+    "Matrix",
+    "Matrix multiplication"
+   ],
+   "vision": false,
+   "flagged": false,
+   "errors": []
+  }
+ },
+ {
+  "seq": 36,
+  "stage": "read",
+  "type": "start",
+  "message": "Reading “1.1 Vectors” (p. 1–9)",
+  "section_id": "sample-linear-algebra:c1s1",
+  "data": {
+   "reason": "score",
+   "depth": 0,
+   "tokens": 5400
+  }
+ },
+ {
+  "seq": 37,
+  "stage": "read",
+  "type": "done",
+  "message": "Found 2 new nodes in “1.1 Vectors”",
+  "section_id": "sample-linear-algebra:c1s1",
+  "data": {
+   "new_nodes": [
+    "vector",
+    "dot-product"
+   ],
+   "names": [
+    "Vector",
+    "Dot product"
+   ],
+   "vision": false,
+   "flagged": false,
+   "errors": []
+  }
+ },
+ {
+  "seq": 38,
+  "stage": "follow",
+  "type": "missing",
+  "message": "No section found that defines “orthogonality”",
+  "section_id": "sample-linear-algebra:c3s3",
+  "data": {
+   "prereq": "orthogonality"
+  }
+ },
+ {
+  "seq": 39,
+  "stage": "read",
+  "type": "start",
+  "message": "Reading “1.3 History Notes” (p. 21–30)",
+  "section_id": "sample-linear-algebra:c1s3",
+  "data": {
+   "reason": "score",
+   "depth": 0,
+   "tokens": 6000
+  }
+ },
+ {
+  "seq": 40,
+  "stage": "read",
+  "type": "done",
+  "message": "Found 1 new nodes in “1.3 History Notes”",
+  "section_id": "sample-linear-algebra:c1s3",
+  "data": {
+   "new_nodes": [
+    "cayley"
+   ],
+   "names": [
+    "Arthur Cayley"
+   ],
+   "vision": false,
+   "flagged": false,
+   "errors": []
+  }
+ },
+ {
+  "seq": 41,
+  "stage": "merge",
+  "type": "graph",
+  "message": "Merged graph: 19 nodes, 21 edges",
+  "section_id": null,
+  "data": {}
+ },
+ {
+  "seq": 42,
+  "stage": "audit",
+  "type": "citations",
+  "message": "Citation spot-check: sample data, not checked",
+  "section_id": null,
+  "data": {}
+ },
+ {
+  "seq": 43,
+  "stage": "done",
+  "type": "done",
+  "message": "Constellation ready",
+  "section_id": null,
+  "data": {}
+ }
+]

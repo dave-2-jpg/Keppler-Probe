@@ -1,0 +1,166 @@
+import { useMemo, useState } from 'react'
+import type { Body, RunBundle } from '../types'
+import { BODY_LABEL, matchesQuery, studyPath, useProgress } from '../study'
+import { layoutSky } from './layout'
+import NodePanel from './NodePanel'
+import SkyMap from './SkyMap'
+
+const BODIES: Body[] = ['star', 'planet', 'moon', 'comet', 'dim_star']
+type ProgressFilter = 'all' | 'todo' | 'review' | 'learned'
+
+export default function ConstellationView({ run }: { run: RunBundle }) {
+  const { manifest, graph, sections } = run
+  const sectionMap = useMemo(() => new Map(sections.map((s) => [s.id, s])), [sections])
+  const docTitles = useMemo(() => Object.fromEntries(manifest.documents.map((d) => [d.id, d.title])), [manifest])
+  const layout = useMemo(() => layoutSky(graph, sections, docTitles), [graph, sections, docTitles])
+  const { marks, mark } = useProgress(manifest.id)
+
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [focus, setFocus] = useState<{ id: string | null; nonce: number }>({ id: null, nonce: 0 })
+  const [query, setQuery] = useState('')
+  const [bodies, setBodies] = useState<Set<Body>>(new Set(BODIES))
+  const [chapter, setChapter] = useState<string>('all')
+  const [progress, setProgress] = useState<ProgressFilter>('all')
+  const [pathFor, setPathFor] = useState<string | null>(null)
+  const [showAllLinks, setShowAllLinks] = useState(false)
+
+  const chapters = layout.constellations
+  const filtered = useMemo(() => {
+    const active = query || bodies.size < BODIES.length || chapter !== 'all' || progress !== 'all'
+    if (!active) return null
+    return new Set(
+      graph.nodes
+        .filter((n) => matchesQuery(n, query))
+        .filter((n) => bodies.has(n.body))
+        .filter((n) => chapter === 'all' || n.chapter_id === chapter)
+        .filter((n) =>
+          progress === 'all' ? true : progress === 'todo' ? !marks[n.id] : marks[n.id] === progress,
+        )
+        .map((n) => n.id),
+    )
+  }, [graph, query, bodies, chapter, progress, marks])
+
+  const results = useMemo(
+    () => (query ? graph.nodes.filter((n) => matchesQuery(n, query)).slice(0, 12) : []),
+    [graph, query],
+  )
+  const path = useMemo(() => (pathFor ? studyPath(pathFor, graph.edges) : null), [pathFor, graph])
+  const selected = selectedId ? graph.nodes.find((n) => n.id === selectedId) : undefined
+
+  const jump = (id: string) => {
+    setSelectedId(id)
+    setFocus((f) => ({ id, nonce: f.nonce + 1 }))
+  }
+  const learned = graph.nodes.filter((n) => marks[n.id] === 'learned').length
+  const studyable = graph.nodes.filter((n) => !n.stub).length
+
+  return (
+    <div className="constellation">
+      <aside className="sidebar">
+        <div className="search">
+          <input placeholder="Search theorems, concepts, formulas…" value={query} onChange={(e) => setQuery(e.target.value)} />
+          {results.length > 0 && (
+            <ul className="results">
+              {results.map((n) => (
+                <li key={n.id}>
+                  <button onClick={() => jump(n.id)}>
+                    <span className={`dot body-${n.body}`} /> {n.name}
+                    <span className="muted"> · {n.kind}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="group">
+          <label>Constellation (chapter)</label>
+          <select value={chapter} onChange={(e) => setChapter(e.target.value)}>
+            <option value="all">All chapters</option>
+            {chapters.map((c) => (
+              <option key={c.id} value={c.id}>{c.title}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="group">
+          <label>Show</label>
+          {BODIES.map((b) => (
+            <label key={b} className="check">
+              <input
+                type="checkbox"
+                checked={bodies.has(b)}
+                onChange={() => {
+                  const next = new Set(bodies)
+                  if (next.has(b)) next.delete(b)
+                  else next.add(b)
+                  setBodies(next)
+                }}
+              />
+              <span className={`dot body-${b}`} /> {BODY_LABEL[b]}
+            </label>
+          ))}
+          <label className="check">
+            <input type="checkbox" checked={showAllLinks} onChange={(e) => setShowAllLinks(e.target.checked)} />
+            Show all links
+          </label>
+        </div>
+
+        <div className="group">
+          <label>Progress · {learned}/{studyable} learned</label>
+          <div className="meter"><div style={{ width: `${studyable ? (100 * learned) / studyable : 0}%` }} /></div>
+          <div className="seg">
+            {(['all', 'todo', 'review', 'learned'] as ProgressFilter[]).map((p) => (
+              <button key={p} className={progress === p ? 'on' : ''} onClick={() => setProgress(p)}>
+                {p === 'todo' ? 'not started' : p}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="group legend">
+          <label>How to read the sky</label>
+          <p>Each <b>coloured nebula</b> is a chapter. <b>Lines between stars</b> mean “needs this first”. Click any body to study it; scroll to zoom, drag to pan.</p>
+        </div>
+      </aside>
+
+      <div className="sky">
+        <SkyMap
+          layout={layout}
+          graph={graph}
+          selectedId={selectedId}
+          focusId={focus.id}
+          focusNonce={focus.nonce}
+          matches={filtered}
+          path={path}
+          marks={marks}
+          showAllLinks={showAllLinks}
+          onSelect={setSelectedId}
+        />
+        {path && (
+          <div className="path-banner">
+            Study path to <b>{graph.nodes.find((n) => n.id === pathFor)?.name}</b>: {path.length} steps, follow the numbers.
+            <button onClick={() => setPathFor(null)}>Clear</button>
+          </div>
+        )}
+      </div>
+
+      {selected && (
+        <NodePanel
+          node={selected}
+          graph={graph}
+          manifest={manifest}
+          sections={sectionMap}
+          mark={marks[selected.id]}
+          marks={marks}
+          path={pathFor === selected.id ? path : null}
+          onMark={(p) => mark(selected.id, p)}
+          onShowPath={() => setPathFor(selected.id)}
+          onClearPath={() => setPathFor(null)}
+          onJump={jump}
+          onClose={() => setSelectedId(null)}
+        />
+      )}
+    </div>
+  )
+}

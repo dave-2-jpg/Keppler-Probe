@@ -1,0 +1,30 @@
+{
+ "id": "sample-linear-algebra",
+ "title": "Sample: Linear Algebra (demo data)",
+ "goal": "Final exam: eigenvalues, diagonalization and the spectral theorem",
+ "mode": "goal",
+ "created": "2026-12-10T06:09:32+00:00",
+ "documents": [
+  {
+   "id": "sample-linear-algebra",
+   "title": "Sample: Linear Algebra Notes",
+   "file_name": "(sample, no PDF)",
+   "sha256": "sample",
+   "page_count": 110,
+   "has_toc": true,
+   "has_back_index": false
+  }
+ ],
+ "budget_tokens": 150000,
+ "spent_tokens": 66000,
+ "sections_read": 9,
+ "sections_total": 12,
+ "node_count": 19,
+ "edge_count": 21,
+ "usage": {},
+ "cost_usd": 0.0,
+ "audit": {
+  "note": "Hand-written sample data. Not extracted from a real PDF."
+ },
+ "sample": true
+}

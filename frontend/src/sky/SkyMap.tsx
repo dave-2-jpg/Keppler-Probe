@@ -1,0 +1,405 @@
+import { useEffect, useRef } from 'react'
+import { select } from 'd3-selection'
+import { zoom, zoomIdentity, type ZoomBehavior, type ZoomTransform } from 'd3-zoom'
+import type { Graph } from '../types'
+import type { Progress } from '../study'
+import { hash, type Placed, type SkyLayout } from './layout'
+
+interface Props {
+  layout: SkyLayout
+  graph: Graph
+  selectedId: string | null
+  focusId: string | null
+  focusNonce: number
+  matches: Set<string> | null // null = no filter
+  path: string[] | null
+  marks: Record<string, Progress>
+  showAllLinks: boolean
+  onSelect: (id: string | null) => void
+}
+
+const EDGE_COLOR: Record<string, string> = {
+  depends_on: '255,214,140',
+  proves: '140,200,255',
+  generalizes: '190,160,255',
+  example_of: '150,230,190',
+  uses_formula: '255,160,200',
+  related_to: '180,190,210',
+}
+
+const BG_STARS = Array.from({ length: 700 }, (_, i) => ({
+  x: hash(`bx${i}`),
+  y: hash(`by${i}`),
+  r: 0.3 + hash(`br${i}`) * 1.1,
+  a: 0.15 + hash(`ba${i}`) * 0.5,
+}))
+
+export default function SkyMap(props: Props) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const propsRef = useRef(props)
+  propsRef.current = props
+  const transformRef = useRef<ZoomTransform>(zoomIdentity)
+  const zoomRef = useRef<ZoomBehavior<HTMLCanvasElement, unknown> | null>(null)
+  const hoverRef = useRef<string | null>(null)
+  const sizeRef = useRef({ w: 800, h: 600 })
+
+  // Zoom/pan, resize, click and hover.
+  useEffect(() => {
+    const canvas = canvasRef.current!
+    const sel = select(canvas)
+    const z = zoom<HTMLCanvasElement, unknown>()
+      .scaleExtent([0.05, 10])
+      .on('zoom', (e) => {
+        transformRef.current = e.transform
+      })
+    zoomRef.current = z
+    sel.call(z).on('dblclick.zoom', null)
+
+    const resize = () => {
+      const r = canvas.parentElement!.getBoundingClientRect()
+      const dpr = window.devicePixelRatio || 1
+      canvas.width = r.width * dpr
+      canvas.height = r.height * dpr
+      canvas.style.width = `${r.width}px`
+      canvas.style.height = `${r.height}px`
+      sizeRef.current = { w: r.width, h: r.height }
+    }
+    resize()
+    const ro = new ResizeObserver(resize)
+    ro.observe(canvas.parentElement!)
+
+    const pick = (ev: MouseEvent): string | null => {
+      const rect = canvas.getBoundingClientRect()
+      const [wx, wy] = transformRef.current.invert([ev.clientX - rect.left, ev.clientY - rect.top])
+      let best: string | null = null
+      let bestD = Infinity
+      const k = transformRef.current.k
+      for (const p of propsRef.current.layout.placed.values()) {
+        const d = Math.hypot(p.x - wx, p.y - wy)
+        if (d < Math.max(p.r + 4, 10 / k) && d < bestD) {
+          best = p.node.id
+          bestD = d
+        }
+      }
+      return best
+    }
+    const onClick = (ev: MouseEvent) => propsRef.current.onSelect(pick(ev))
+    const onMove = (ev: MouseEvent) => {
+      hoverRef.current = pick(ev)
+      canvas.style.cursor = hoverRef.current ? 'pointer' : 'grab'
+    }
+    canvas.addEventListener('click', onClick)
+    canvas.addEventListener('mousemove', onMove)
+    return () => {
+      ro.disconnect()
+      canvas.removeEventListener('click', onClick)
+      canvas.removeEventListener('mousemove', onMove)
+      sel.on('.zoom', null)
+    }
+  }, [])
+
+  // Fit the whole sky when the layout changes.
+  useEffect(() => {
+    const { bounds } = props.layout
+    const { w, h } = sizeRef.current
+    const k = Math.min(w / (bounds.maxX - bounds.minX), h / (bounds.maxY - bounds.minY)) * 0.92
+    const t = zoomIdentity
+      .translate(w / 2, h / 2)
+      .scale(k)
+      .translate(-(bounds.minX + bounds.maxX) / 2, -(bounds.minY + bounds.maxY) / 2)
+    if (zoomRef.current) select(canvasRef.current!).call(zoomRef.current.transform, t)
+  }, [props.layout])
+
+  // Fly to a node (search result, path step, prerequisite chip).
+  useEffect(() => {
+    const p = props.focusId ? props.layout.placed.get(props.focusId) : undefined
+    if (!p || !zoomRef.current) return
+    const { w, h } = sizeRef.current
+    const from = transformRef.current
+    const k1 = Math.max(from.k, 1.6)
+    const target = zoomIdentity.translate(w / 2, h / 2).scale(k1).translate(-p.x, -p.y)
+    const start = performance.now()
+    let raf = 0
+    const step = (now: number) => {
+      const u = Math.min(1, (now - start) / 650)
+      const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2
+      const t = zoomIdentity
+        .translate(from.x + (target.x - from.x) * e, from.y + (target.y - from.y) * e)
+        .scale(from.k + (target.k - from.k) * e)
+      select(canvasRef.current!).call(zoomRef.current!.transform, t)
+      if (u < 1) raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [props.focusId, props.focusNonce, props.layout])
+
+  // Render loop.
+  useEffect(() => {
+    let raf = 0
+    const draw = (time: number) => {
+      raf = requestAnimationFrame(draw)
+      const canvas = canvasRef.current
+      if (!canvas) return
+      const ctx = canvas.getContext('2d')!
+      const { layout, graph, selectedId, matches, path, marks, showAllLinks } = propsRef.current
+      const { w, h } = sizeRef.current
+      const dpr = window.devicePixelRatio || 1
+      const t = transformRef.current
+      const hover = hoverRef.current
+      const pathSet = path ? new Set(path) : null
+      const focusSet = new Set<string>()
+      for (const id of [selectedId, hover]) {
+        if (!id) continue
+        focusSet.add(id)
+        for (const e of graph.edges) {
+          if (e.source === id) focusSet.add(e.target)
+          if (e.target === id) focusSet.add(e.source)
+        }
+      }
+      const alphaOf = (id: string) => {
+        if (pathSet) return pathSet.has(id) ? 1 : 0.1
+        if (matches) return matches.has(id) ? 1 : 0.1
+        return 1
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ctx.fillStyle = '#04060f'
+      ctx.fillRect(0, 0, w, h)
+      for (const s of BG_STARS) {
+        const tw = 0.7 + 0.3 * Math.sin(time * 0.001 + s.x * 40)
+        ctx.globalAlpha = s.a * tw
+        ctx.fillStyle = '#cfd8ff'
+        ctx.beginPath()
+        ctx.arc(((s.x * w + t.x * 0.03) % w + w) % w, ((s.y * h + t.y * 0.03) % h + h) % h, s.r, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      ctx.globalAlpha = 1
+
+      ctx.setTransform(dpr * t.k, 0, 0, dpr * t.k, dpr * t.x, dpr * t.y)
+
+      // Constellation nebulae.
+      for (const c of layout.constellations) {
+        const g = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.r)
+        g.addColorStop(0, `hsla(${c.hue},70%,55%,0.13)`)
+        g.addColorStop(0.6, `hsla(${c.hue},70%,45%,0.05)`)
+        g.addColorStop(1, `hsla(${c.hue},70%,40%,0)`)
+        ctx.fillStyle = g
+        ctx.beginPath()
+        ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2)
+        ctx.fill()
+      }
+
+      // Orbits.
+      ctx.lineWidth = 1 / t.k
+      for (const p of layout.placed.values()) {
+        if (!p.hostId || !p.orbitR) continue
+        const host = layout.placed.get(p.hostId)!
+        ctx.strokeStyle = `rgba(170,190,255,${0.09 * alphaOf(p.node.id)})`
+        ctx.beginPath()
+        ctx.arc(host.x, host.y, p.orbitR, 0, Math.PI * 2)
+        ctx.stroke()
+      }
+
+      // Links: constellation lines between stars always; everything else for the focused node.
+      const hueOf = new Map(layout.constellations.map((c) => [c.id, c.hue]))
+      for (const e of graph.edges) {
+        const a = layout.placed.get(e.source)
+        const b = layout.placed.get(e.target)
+        if (!a || !b) continue
+        const starLine = e.type === 'depends_on' && isStarish(a) && isStarish(b)
+        const focused = focusSet.has(e.source) && focusSet.has(e.target) && (e.source === selectedId || e.target === selectedId || e.source === hover || e.target === hover)
+        if (!starLine && !focused && !showAllLinks) continue
+        const al = Math.min(alphaOf(e.source), alphaOf(e.target))
+        if (focused) {
+          ctx.strokeStyle = `rgba(${EDGE_COLOR[e.type]},${0.85 * al})`
+          ctx.lineWidth = 1.6 / t.k
+        } else if (starLine) {
+          const hue = hueOf.get(a.node.chapter_id ?? '') ?? 220
+          ctx.strokeStyle = `hsla(${hue},60%,78%,${0.3 * al})`
+          ctx.lineWidth = 1 / t.k
+        } else {
+          ctx.strokeStyle = `rgba(${EDGE_COLOR[e.type]},${0.16 * al})`
+          ctx.lineWidth = 0.8 / t.k
+        }
+        ctx.setLineDash(e.type === 'related_to' ? [4 / t.k, 4 / t.k] : [])
+        ctx.beginPath()
+        ctx.moveTo(a.x, a.y)
+        ctx.lineTo(b.x, b.y)
+        ctx.stroke()
+        if (focused && e.type === 'depends_on') arrow(ctx, a, b, t.k)
+      }
+      ctx.setLineDash([])
+
+      // Study path.
+      if (path && path.length > 1) {
+        ctx.strokeStyle = 'rgba(255,220,120,0.9)'
+        ctx.lineWidth = 2.4 / t.k
+        ctx.shadowColor = 'rgba(255,200,80,0.8)'
+        ctx.shadowBlur = 12
+        ctx.beginPath()
+        path.forEach((id, i) => {
+          const p = layout.placed.get(id)
+          if (!p) return
+          if (i === 0) ctx.moveTo(p.x, p.y)
+          else ctx.lineTo(p.x, p.y)
+        })
+        ctx.stroke()
+        ctx.shadowBlur = 0
+      }
+
+      // Bodies.
+      for (const p of layout.placed.values()) {
+        const a = alphaOf(p.node.id)
+        ctx.globalAlpha = a
+        drawBody(ctx, p, time, t.k)
+        const mark = marks[p.node.id]
+        if (mark) {
+          ctx.strokeStyle = mark === 'learned' ? '#4ade80' : '#fbbf24'
+          ctx.lineWidth = 1.8 / t.k
+          ctx.beginPath()
+          ctx.arc(p.x, p.y, p.r + 4 / t.k + 2, 0, Math.PI * 2)
+          ctx.stroke()
+        }
+        if (p.node.id === selectedId) {
+          ctx.strokeStyle = '#ffffff'
+          ctx.lineWidth = 1.5 / t.k
+          ctx.setLineDash([4 / t.k, 3 / t.k])
+          ctx.lineDashOffset = -time * 0.01 / t.k
+          ctx.beginPath()
+          ctx.arc(p.x, p.y, p.r + 9 / t.k + 3, 0, Math.PI * 2)
+          ctx.stroke()
+          ctx.setLineDash([])
+        }
+      }
+      ctx.globalAlpha = 1
+
+      // Labels in screen space so they stay readable at any zoom.
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ctx.textAlign = 'center'
+      for (const g of layout.galaxies) {
+        const [sx, sy] = t.apply([g.x, g.y])
+        ctx.font = '600 15px "Segoe UI", system-ui, sans-serif'
+        ctx.fillStyle = 'rgba(200,210,255,0.55)'
+        ctx.fillText(`✦ ${g.title.toUpperCase()} ✦`, sx, sy)
+      }
+      for (const c of layout.constellations) {
+        const [sx, sy] = t.apply([c.x, c.y - c.r * 0.82])
+        ctx.font = `600 ${t.k > 0.6 ? 13 : 11}px "Segoe UI", system-ui, sans-serif`
+        ctx.fillStyle = `hsla(${c.hue},80%,80%,0.75)`
+        ctx.fillText(c.title, sx, sy)
+      }
+      for (const p of layout.placed.values()) {
+        const n = p.node
+        const isFocus = focusSet.has(n.id) || (pathSet?.has(n.id) ?? false) || (matches?.has(n.id) && matches.size < 30)
+        const show =
+          isFocus ||
+          (n.body === 'star' && t.k > 0.35) ||
+          (n.body === 'dim_star' && t.k > 0.8) ||
+          (n.body === 'comet' && t.k > 0.8) ||
+          (n.body === 'planet' && t.k > 1.3) ||
+          (n.body === 'moon' && t.k > 2.4)
+        if (!show || alphaOf(n.id) < 0.5) continue
+        const [sx, sy] = t.apply([p.x, p.y])
+        if (sx < -100 || sy < -50 || sx > w + 100 || sy > h + 50) continue
+        ctx.font = `${n.body === 'star' ? '600 12px' : '11px'} "Segoe UI", system-ui, sans-serif`
+        ctx.fillStyle = n.body === 'star' ? 'rgba(255,244,214,0.95)' : n.stub ? 'rgba(160,170,200,0.7)' : 'rgba(205,215,240,0.85)'
+        ctx.fillText(n.name, sx, sy + p.r * t.k + 14)
+        if (pathSet && path) {
+          const idx = path.indexOf(n.id)
+          ctx.font = '700 11px system-ui'
+          ctx.fillStyle = '#ffd77a'
+          ctx.fillText(String(idx + 1), sx, sy - p.r * t.k - 8)
+        }
+      }
+    }
+    raf = requestAnimationFrame(draw)
+    return () => cancelAnimationFrame(raf)
+  }, [])
+
+  return <canvas ref={canvasRef} className="sky-canvas" />
+}
+
+function isStarish(p: Placed) {
+  return p.node.body === 'star' || p.node.body === 'dim_star'
+}
+
+function arrow(ctx: CanvasRenderingContext2D, a: Placed, b: Placed, k: number) {
+  // Points from dependent (a) toward its prerequisite (b), stopping at b's edge.
+  const ang = Math.atan2(b.y - a.y, b.x - a.x)
+  const tipX = b.x - Math.cos(ang) * (b.r + 3)
+  const tipY = b.y - Math.sin(ang) * (b.r + 3)
+  const s = 7 / k
+  ctx.fillStyle = ctx.strokeStyle
+  ctx.beginPath()
+  ctx.moveTo(tipX, tipY)
+  ctx.lineTo(tipX - Math.cos(ang - 0.4) * s, tipY - Math.sin(ang - 0.4) * s)
+  ctx.lineTo(tipX - Math.cos(ang + 0.4) * s, tipY - Math.sin(ang + 0.4) * s)
+  ctx.closePath()
+  ctx.fill()
+}
+
+function drawBody(ctx: CanvasRenderingContext2D, p: Placed, time: number, k: number) {
+  const { node: n, x, y, r } = p
+  const ph = hash(n.id) * 6.28
+  if (n.body === 'star') {
+    const tw = 1 + 0.12 * Math.sin(time * 0.002 + ph)
+    const glowR = r * (2.6 + n.brightness * 1.8) * tw
+    const g = ctx.createRadialGradient(x, y, 0, x, y, glowR)
+    g.addColorStop(0, 'rgba(255,240,200,0.9)')
+    g.addColorStop(0.25, 'rgba(255,210,140,0.35)')
+    g.addColorStop(1, 'rgba(255,180,90,0)')
+    ctx.fillStyle = g
+    ctx.beginPath()
+    ctx.arc(x, y, glowR, 0, Math.PI * 2)
+    ctx.fill()
+    // four-point sparkle
+    ctx.strokeStyle = `rgba(255,245,220,${0.5 * n.brightness})`
+    ctx.lineWidth = 0.8 / k
+    const sp = r * 2.4 * tw
+    ctx.beginPath()
+    ctx.moveTo(x - sp, y)
+    ctx.lineTo(x + sp, y)
+    ctx.moveTo(x, y - sp)
+    ctx.lineTo(x, y + sp)
+    ctx.stroke()
+    ctx.fillStyle = '#fff8e8'
+    ctx.beginPath()
+    ctx.arc(x, y, r * 0.55, 0, Math.PI * 2)
+    ctx.fill()
+  } else if (n.body === 'planet') {
+    const g = ctx.createRadialGradient(x - r * 0.4, y - r * 0.4, r * 0.2, x, y, r)
+    g.addColorStop(0, '#bfe0ff')
+    g.addColorStop(1, '#2d5fa8')
+    ctx.fillStyle = g
+    ctx.beginPath()
+    ctx.arc(x, y, r, 0, Math.PI * 2)
+    ctx.fill()
+  } else if (n.body === 'moon') {
+    ctx.fillStyle = n.kind === 'formula' ? '#e6d3ff' : '#b9c3cf'
+    ctx.beginPath()
+    ctx.arc(x, y, r, 0, Math.PI * 2)
+    ctx.fill()
+  } else if (n.body === 'comet') {
+    const tail = ctx.createLinearGradient(x, y, x - 34, y - 18)
+    tail.addColorStop(0, 'rgba(140,240,255,0.7)')
+    tail.addColorStop(1, 'rgba(140,240,255,0)')
+    ctx.strokeStyle = tail
+    ctx.lineWidth = 3
+    ctx.beginPath()
+    ctx.moveTo(x, y)
+    ctx.lineTo(x - 34, y - 18)
+    ctx.stroke()
+    ctx.fillStyle = '#d8fbff'
+    ctx.beginPath()
+    ctx.arc(x, y, 3.2, 0, Math.PI * 2)
+    ctx.fill()
+  } else {
+    ctx.strokeStyle = 'rgba(150,160,190,0.7)'
+    ctx.lineWidth = 1 / k
+    ctx.setLineDash([2 / k, 2 / k])
+    ctx.beginPath()
+    ctx.arc(x, y, r, 0, Math.PI * 2)
+    ctx.stroke()
+    ctx.setLineDash([])
+  }
+}
