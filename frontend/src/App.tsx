@@ -9,13 +9,6 @@ import type { RunBundle, RunManifest } from './types'
 
 type Tab = 'survey' | 'sky' | 'report'
 
-/** Logo: a plain radial mark, alternating long and short rays. */
-const RAYS = Array.from({ length: 8 }, (_, i) => {
-  const a = (i / 8) * Math.PI * 2 - Math.PI / 2
-  const len = i % 2 ? 6 : 9
-  return [Math.cos(a) * len, Math.sin(a) * len] as const
-})
-
 export default function App() {
   const [runs, setRuns] = useState<RunManifest[] | null>(null)
   const [runId, setRunId] = useState<string | null>(() => new URLSearchParams(location.search).get('run'))
@@ -54,9 +47,16 @@ export default function App() {
       <CelestialBackground paused={!!run && tab === 'sky'} />
       <header data-avoid>
         <div className="brand">
-          <svg className="logo" viewBox="-10 -10 20 20" aria-hidden="true">
-            <g className="logo-spin">
-              {RAYS.map(([x, y], i) => <line key={i} x1={x * 0.28} y1={y * 0.28} x2={x} y2={y} />)}
+          <svg className="logo" viewBox="-12 -12 24 24" aria-hidden="true">
+            <g className="logo-probe">
+              {/* The survey probe on a diagonal: solar panels, a body, and a dish aimed at the page. */}
+              <g transform="rotate(45)">
+                <rect x="-11" y="-2.8" width="6" height="5.6" rx="0.8" />
+                <rect x="5" y="-2.8" width="6" height="5.6" rx="0.8" />
+                <path d="M-8 -2.8v5.6M8 -2.8v5.6M-5 0h2.4M2.6 0H5M0 3.6v1.8" />
+                <rect className="logo-body" x="-2.6" y="-4" width="5.2" height="7.6" rx="1.3" />
+                <path className="logo-body" d="M-3.6 8.6a3.6 3.6 0 0 1 7.2 0z" />
+              </g>
             </g>
           </svg>
           Keppler-Probe
