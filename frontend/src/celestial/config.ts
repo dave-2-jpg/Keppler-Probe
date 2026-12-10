@@ -28,7 +28,7 @@ export const ACCENTS = {
   warm: '255,129,112',
   amber: '255,194,97',
   cool: '79,240,207',
-  blue: '132,173,255',
+  blue: '184,166,255', // soft violet
 } as const
 
 export const ACCENT_LIST = [ACCENTS.warm, ACCENTS.amber, ACCENTS.cool, ACCENTS.blue]

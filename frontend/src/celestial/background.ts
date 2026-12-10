@@ -153,7 +153,7 @@ export function buildPlanets(w: number, h: number, dpr: number, cfg: CelestialCo
     if (clearance(shapes, p.peek.x, p.peek.y) < 8) continue // the visible part would be under content
     drawn++
     // Body: near-black disc.
-    ctx.fillStyle = '#070b17'
+    ctx.fillStyle = '#050506'
     ctx.beginPath()
     ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
     ctx.fill()

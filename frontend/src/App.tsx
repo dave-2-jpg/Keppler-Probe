@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { listRuns, loadRun } from './api'
 import CelestialBackground from './celestial/CelestialBackground'
-import { starPath } from './celestial/shape'
 import CrawlReplay from './crawl/CrawlReplay'
 import MissionReport from './report/MissionReport'
 import SurveyView from './survey/SurveyView'
@@ -9,6 +8,13 @@ import ConstellationView from './sky/ConstellationView'
 import type { RunBundle, RunManifest } from './types'
 
 type Tab = 'survey' | 'sky' | 'report'
+
+/** Logo: a plain radial mark, alternating long and short rays. */
+const RAYS = Array.from({ length: 8 }, (_, i) => {
+  const a = (i / 8) * Math.PI * 2 - Math.PI / 2
+  const len = i % 2 ? 6 : 9
+  return [Math.cos(a) * len, Math.sin(a) * len] as const
+})
 
 export default function App() {
   const [runs, setRuns] = useState<RunManifest[] | null>(null)
@@ -48,7 +54,11 @@ export default function App() {
       <CelestialBackground paused={!!run && tab === 'sky'} />
       <header data-avoid>
         <div className="brand">
-          <svg className="logo" viewBox="-10 -10 20 20" aria-hidden="true"><path d={starPath(5, 9)} /></svg>
+          <svg className="logo" viewBox="-10 -10 20 20" aria-hidden="true">
+            <g className="logo-spin">
+              {RAYS.map(([x, y], i) => <line key={i} x1={x * 0.28} y1={y * 0.28} x2={x} y2={y} />)}
+            </g>
+          </svg>
           Keppler-Probe
         </div>
         {runs && runs.length > 0 && (

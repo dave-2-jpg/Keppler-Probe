@@ -5,6 +5,19 @@ import type { Graph } from '../types'
 import type { Progress } from '../study'
 import { ACCENT_LIST } from '../celestial/config'
 import { hash, type Placed, type SkyLayout } from './layout'
+import { capitalize, LABEL_ZOOM, overlaps, shortLabel, smooth, type Rect } from './labels'
+
+interface Label {
+  key: string
+  text: string
+  x: number
+  y: number
+  font: string
+  fg: string
+  edge?: string
+  prio: number
+  target: number
+}
 
 interface Props {
   layout: SkyLayout
@@ -21,7 +34,7 @@ interface Props {
 
 const EDGE_COLOR: Record<string, string> = {
   depends_on: '255,194,97',
-  proves: '132,173,255',
+  proves: '184,166,255',
   generalizes: '79,240,207',
   example_of: '160,240,220',
   uses_formula: '255,129,112',
@@ -138,6 +151,8 @@ export default function SkyMap(props: Props) {
   // Render loop.
   useEffect(() => {
     let raf = 0
+    let lastTime = performance.now()
+    const labelAlpha = new Map<string, number>() // current opacity of each label, eased toward its target
     const draw = (time: number) => {
       raf = requestAnimationFrame(draw)
       const canvas = canvasRef.current
@@ -166,8 +181,8 @@ export default function SkyMap(props: Props) {
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       const bg = ctx.createRadialGradient(w * 0.6, 0, 0, w * 0.6, 0, Math.max(w, h))
-      bg.addColorStop(0, '#0f1a35')
-      bg.addColorStop(0.6, '#070b17')
+      bg.addColorStop(0, '#0d0d10')
+      bg.addColorStop(0.6, '#050506')
       ctx.fillStyle = bg
       ctx.fillRect(0, 0, w, h)
       for (const s of BG_STARS) {
@@ -278,40 +293,87 @@ export default function SkyMap(props: Props) {
       }
       ctx.globalAlpha = 1
 
-      // Labels in screen space so they stay readable at any zoom.
+      // Labels, in screen space so they stay readable at any zoom. Each fades and slides in when it earns its
+      // place: by zoom level, by being near the middle of the view (the group you are zooming toward), and by
+      // not colliding with a more important label.
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.textAlign = 'center'
+      const dt = Math.min(0.05, (time - lastTime) / 1000)
+      lastTime = time
+      const ease = reduced.matches ? 1 : 1 - Math.exp(-dt * 9)
+      const R = Math.min(w, h) * 0.55
+      const labels: Label[] = []
+      const visible = (x: number, y: number) => x > -80 && y > -40 && x < w + 80 && y < h + 40
       for (const g of layout.galaxies) {
         const [sx, sy] = t.apply([g.x, g.y])
-        ctx.font = `700 15px ${FONT}`
-        pill(ctx, `✦ ${g.title.toUpperCase()} ✦`, sx, sy, 'rgba(238,243,251,0.82)')
+        if (!visible(sx, sy)) continue
+        labels.push({
+          key: `g:${g.id}`, text: `✦ ${shortLabel(g.title, [], 40).toUpperCase()} ✦`, x: sx, y: sy,
+          font: `600 13px ${FONT}`, fg: 'rgba(243,241,237,0.75)', prio: 90, target: 1 - smooth(0.9, 1.6, t.k),
+        })
       }
       for (const c of layout.constellations) {
         const [sx, sy] = t.apply([c.x, c.y - c.r * 0.82])
-        ctx.font = `600 ${t.k > 0.6 ? 14 : 12}px ${FONT}`
-        pill(ctx, c.title, sx, sy, `rgb(${c.color})`, `rgba(${c.color},0.35)`)
+        if (!visible(sx, sy)) continue
+        labels.push({
+          key: `c:${c.id}`, text: shortLabel(c.title, [], 32), x: sx, y: sy, font: `600 ${t.k > 0.6 ? 14 : 12}px ${FONT}`,
+          fg: `rgb(${c.color})`, edge: `rgba(${c.color},0.35)`, prio: 80, target: 1 - 0.55 * smooth(2.4, 4, t.k),
+        })
       }
       for (const p of layout.placed.values()) {
         const n = p.node
-        const isFocus = focusSet.has(n.id) || (pathSet?.has(n.id) ?? false) || (matches?.has(n.id) && matches.size < 30)
-        const show =
-          isFocus ||
-          (n.body === 'star' && t.k > 0.35) ||
-          (n.body === 'dim_star' && t.k > 0.8) ||
-          (n.body === 'comet' && t.k > 0.8) ||
-          (n.body === 'planet' && t.k > 1.3) ||
-          (n.body === 'moon' && t.k > 2.4)
-        if (!show || alphaOf(n.id) < 0.5) continue
         const [sx, sy] = t.apply([p.x, p.y])
-        if (sx < -100 || sy < -50 || sx > w + 100 || sy > h + 50) continue
-        ctx.font = `${n.body === 'star' ? '600 13px' : '500 12px'} ${FONT}`
-        pill(ctx, n.name, sx, sy + p.r * t.k + 17, n.body === 'star' ? '#ffffff' : n.stub ? '#aab6cc' : '#e4ebf7')
-        if (pathSet && path) {
-          const idx = path.indexOf(n.id)
-          ctx.font = `700 12px ${FONT}`
-          ctx.fillStyle = '#ffc261'
+        if (!visible(sx, sy)) continue
+        const isFocus = focusSet.has(n.id) || (pathSet?.has(n.id) ?? false) || (matches?.has(n.id) && matches.size < 30)
+        const prox = 1 - Math.min(1, Math.hypot(sx - w / 2, sy - h / 2) / R)
+        const th = LABEL_ZOOM[n.body] ?? 1
+        const kEff = t.k * (1 + 0.9 * prox)
+        let target = isFocus ? 1 : smooth(th * 0.85, th * 1.2, kEff)
+        if (alphaOf(n.id) < 0.5) target = 0
+        const full = isFocus || t.k >= 3 || (t.k >= 2 && prox > 0.6) // close in on a group: whole names
+        labels.push({
+          key: n.id, text: full ? capitalize(n.name) : shortLabel(n.name, n.aliases), x: sx, y: sy + p.r * t.k + 17,
+          font: `${n.body === 'star' ? '600 13px' : '500 12px'} ${FONT}`,
+          fg: n.body === 'star' ? '#ffffff' : n.stub ? '#b5b1aa' : '#ece9e4',
+          edge: n.id === hover || n.id === selectedId ? 'rgba(255,255,255,0.35)' : undefined,
+          prio: (isFocus ? 100 : 40) + (n.body === 'star' ? 10 : 0) + n.importance + prox * 5, target,
+        })
+      }
+      // Hysteresis: a label already on screen keeps its spot rather than flickering against a neighbour.
+      for (const l of labels) if ((labelAlpha.get(l.key) ?? 0) > 0.5) l.prio += 6
+      labels.sort((a, b) => b.prio - a.prio)
+      const taken: Rect[] = []
+      for (const l of labels) {
+        if (l.target <= 0.02) continue
+        ctx.font = l.font
+        const tw = ctx.measureText(l.text).width + 14
+        const size = parseFloat(/(\d+)px/.exec(l.font)?.[1] ?? '12')
+        const r = { x: l.x - tw / 2, y: l.y - size - 3, w: tw, h: size + 8 }
+        if (taken.some((o) => overlaps(o, r))) l.target = 0
+        else taken.push(r)
+      }
+      const seen = new Set<string>()
+      for (const l of labels) {
+        seen.add(l.key)
+        const a0 = labelAlpha.get(l.key) ?? 0
+        const a = a0 + (l.target - a0) * ease
+        labelAlpha.set(l.key, a)
+        if (a < 0.02) continue
+        ctx.globalAlpha = a
+        ctx.font = l.font
+        pill(ctx, l.text, l.x, l.y + (1 - a) * 6, l.fg, l.edge)
+      }
+      ctx.globalAlpha = 1
+      for (const k of labelAlpha.keys()) if (!seen.has(k)) labelAlpha.delete(k)
+      if (pathSet && path) {
+        ctx.font = `700 12px ${FONT}`
+        ctx.fillStyle = '#ffc261'
+        path.forEach((id, idx) => {
+          const p = layout.placed.get(id)
+          if (!p) return
+          const [sx, sy] = t.apply([p.x, p.y])
           ctx.fillText(String(idx + 1), sx, sy - p.r * t.k - 8)
-        }
+        })
       }
     }
     raf = requestAnimationFrame(draw)
@@ -326,7 +388,7 @@ function pill(ctx: CanvasRenderingContext2D, text: string, x: number, y: number,
   const w = ctx.measureText(text).width
   const size = parseFloat(/(\d+)px/.exec(ctx.font)?.[1] ?? '12')
   const h = size + 8
-  ctx.fillStyle = 'rgba(7,11,23,0.78)'
+  ctx.fillStyle = 'rgba(5,5,6,0.8)'
   ctx.beginPath()
   ctx.roundRect(x - w / 2 - 7, y - size + 1 - 4, w + 14, h, h / 2)
   ctx.fill()
@@ -391,8 +453,8 @@ function drawBody(ctx: CanvasRenderingContext2D, p: Placed, time: number, k: num
     ctx.fill()
   } else if (n.body === 'planet') {
     const g = ctx.createRadialGradient(x - r * 0.4, y - r * 0.4, r * 0.2, x, y, r)
-    g.addColorStop(0, '#b8d3ff')
-    g.addColorStop(1, '#1f4fa8')
+    g.addColorStop(0, '#e2d8ff')
+    g.addColorStop(1, '#4a3d8c')
     ctx.fillStyle = g
     ctx.beginPath()
     ctx.arc(x, y, r, 0, Math.PI * 2)

@@ -8,7 +8,7 @@ import { pageKey, type Mark, type SurveyState } from './replay'
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl
 
-const CYAN = '98,220,255'
+const CYAN = '111,220,245'
 const AMBER = '255,194,97'
 const SLEW_MS = 620
 const STEP_MS = 240 // rough real time between events, used to age marks after a seek
@@ -174,7 +174,7 @@ export default function PageField({ runId, state }: Props) {
       if (!s.doc) return
       ctx.globalAlpha = e
       // The sheet's edge, since the paper itself blends into the sky.
-      ctx.strokeStyle = 'rgba(132,173,255,0.22)'
+      ctx.strokeStyle = 'rgba(255,255,255,0.14)'
       ctx.lineWidth = 1
       roundRect(ctx, fit.ox - 0.5, fit.oy - 0.5, fit.pw + 1, fit.ph + 1, 6)
       ctx.stroke()
