@@ -342,6 +342,7 @@ button.link:hover { text-decoration-color: var(--text); }
 .cat-ok { color: var(--accent-cool); }
 .cat-warn { color: var(--accent-amber); }
 .fields { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 14px; }
+.fields button.link { text-align: left; }
 
 /* ---------- mission report ---------- */
 .report { height: 100%; overflow-y: auto; }

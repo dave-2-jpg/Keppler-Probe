@@ -8,6 +8,8 @@ definition, theorem, key equation, worked example or common pitfall is an object
 sending the whole book to a model, it ranks the book for free on your machine and only pays to read the few
 sections that matter.
 
+![Probe survey: the probe scanning a page of lecture notes on general relativity](docs/images/probe-survey.png)
+
 ## What you get
 
 The website has three views of a run:
@@ -21,6 +23,10 @@ The website has three views of a run:
 - **Report**: discovery cards grouped into definitions, key equations, theorems, worked examples and common
   pitfalls, each with its page cite, ending with a line like `12 discoveries · 11 confirmations · every object
   cites its page`.
+
+| Constellation | Report |
+|---|---|
+| ![Constellation map of a run on general relativity lecture notes](docs/images/constellation.png) | ![Mission report with definition cards and page cites](docs/images/mission-report.png) |
 
 | Sky object | What it stands for |
 |---|---|
@@ -141,6 +147,7 @@ frontend/src/
   sky/              Constellation map and study panel
   report/           Mission report
   celestial/        decorative starfield background
+docs/images/        screenshots used in this README
 data/
   runs/<id>/        each run: manifest, sections, graph, trace, events.jsonl, sources
   cache/            cached parse and model output (git-ignored)
