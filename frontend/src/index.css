@@ -134,9 +134,7 @@ main { flex: 1; min-height: 0; position: relative; }
   animation: rise 1.4s var(--ease) forwards; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } 30% { opacity: 1; } to { opacity: 0; transform: translateY(-14px); } }
 .probe { transition: transform 0.6s var(--ease); pointer-events: none; }
-.probe-spin { animation: spin 24s linear infinite; }
-.probe-star { fill: #ffffff; }
-@keyframes spin { to { transform: rotate(360deg); } }
+.probe-orb { stroke: rgba(255, 255, 255, 0.35); stroke-width: 0.75; }
 .sec-tip {
   position: absolute; left: 16px; bottom: 16px; max-width: 420px; background: var(--surface);
   border: 1px solid var(--border); border-radius: 4px; padding: 12px 14px; font-size: 13px; display: grid; gap: 4px; line-height: 1.5;
@@ -212,6 +210,15 @@ button.primary { font-weight: 700; padding: 10px; font-size: 15px; }
 .body-label { margin-top: 4px; font-style: italic; }
 .panel section { margin-top: 28px; }
 .panel h3 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin: 0 0 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.portrait { margin: 18px 0 0; display: grid; gap: 6px; justify-items: start; }
+.portrait img, .portrait-fallback {
+  width: 160px; aspect-ratio: 4 / 5; object-fit: cover; object-position: center top; display: block;
+  border: 1px solid var(--border); border-left: 2px solid var(--accent-cool); border-radius: 4px; background: var(--surface-2);
+}
+.portrait-fallback { display: grid; place-items: center; font-size: 40px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-muted); }
+.portrait-fallback.loading { color: transparent; }
+.portrait figcaption { font-size: 12px; color: var(--text-muted); }
+.portrait figcaption a { color: var(--text); text-decoration-color: var(--accent-blue); text-underline-offset: 3px; }
 .badge { text-transform: none; letter-spacing: 0; font-size: 11px; padding: 1px 7px; border-radius: 3px; font-weight: 600; border: 1px solid; }
 .badge.ok { color: var(--accent-cool); border-color: rgba(62, 230, 196, 0.4); }
 .badge.warn { color: var(--accent-amber); border-color: rgba(255, 181, 71, 0.4); }
@@ -265,7 +272,7 @@ button.link:hover { text-decoration-color: var(--text); }
 @media (prefers-reduced-motion: reduce) {
   .reveal, .reveal.in { opacity: 1; transform: none; transition: none; }
   .probe { transition: none; }
-  .probe-spin, .prereq-thread, .sec.reading, .burst text { animation: none; }
+  .prereq-thread, .sec.reading, .burst text { animation: none; }
   .burst text { opacity: 1; }
   button::after { transition: none; }
 }

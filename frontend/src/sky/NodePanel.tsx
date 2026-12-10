@@ -1,5 +1,6 @@
 import katex from 'katex'
 import { useMemo, useRef } from 'react'
+import { usePortrait } from '../portrait'
 import { useReveal } from '../reveal'
 import type { GNode, Graph, RunManifest, Section } from '../types'
 import { BODY_LABEL, KIND_LABEL, dependents, prerequisites, type Progress } from '../study'
@@ -42,6 +43,8 @@ export default function NodePanel(p: Props) {
   const wantsWording = ['theorem', 'definition', 'formula'].includes(n.kind)
   const ref = useRef<HTMLElement>(null)
   useReveal(ref)
+  const isPerson = n.kind === 'person' || n.body === 'comet'
+  const portrait = usePortrait(isPerson && !n.stub ? n.name : null)
 
   return (
     <aside className={`panel kind-${n.kind}`} data-avoid data-scroll-root ref={ref}>
@@ -60,6 +63,24 @@ export default function NodePanel(p: Props) {
         {doc && p.manifest.documents.length > 1 && <span> · {doc.title}</span>}
       </div>
       <div className="body-label">{BODY_LABEL[n.body]}</div>
+
+      {isPerson && (
+        <figure className="portrait">
+          {portrait ? (
+            <img src={portrait.src} alt={`Portrait of ${n.name}`} loading="lazy" />
+          ) : (
+            <div className={`portrait-fallback ${portrait === undefined && !n.stub ? 'loading' : ''}`} aria-hidden="true">
+              {initials(n.name)}
+            </div>
+          )}
+          {portrait && portrait.page && (
+            <figcaption>
+              Picture: <a href={portrait.page} target="_blank" rel="noreferrer">Wikipedia</a>
+            </figcaption>
+          )}
+          {portrait === null && <figcaption>No picture found</figcaption>}
+        </figure>
+      )}
 
       {n.verbatim_status === 'verified' && n.verbatim && (
         <section className={`block block-${n.kind} reveal`}>
@@ -183,4 +204,14 @@ export default function NodePanel(p: Props) {
       )}
     </aside>
   )
+}
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase()
 }

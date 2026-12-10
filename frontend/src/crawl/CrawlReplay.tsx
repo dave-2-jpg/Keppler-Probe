@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { DEFAULT_CONFIG } from '../celestial/config'
-import { smoothPath, starPath } from '../celestial/shape'
+import { smoothPath } from '../celestial/shape'
 import { useReveal } from '../reveal'
 import type { RunBundle, Section, TraceEvent } from '../types'
 
@@ -144,6 +143,12 @@ export default function CrawlReplay({ run, onOpenSky }: { run: RunBundle; onOpen
               <stop offset="100%" stopColor="#3ee6c4" stopOpacity="0" />
             </radialGradient>
             <filter id="glow"><feGaussianBlur stdDeviation="4" /></filter>
+            <radialGradient id="orb-shade" cx="35%" cy="30%" r="75%">
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="25%" stopColor="#c9fbef" />
+              <stop offset="60%" stopColor="#3ee6c4" />
+              <stop offset="100%" stopColor="#0b4a40" />
+            </radialGradient>
             <radialGradient id="probe-glow">
               <stop offset="0%" stopColor="#3ee6c4" stopOpacity="0.55" />
               <stop offset="45%" stopColor="#3ee6c4" stopOpacity="0.14" />
@@ -230,12 +235,10 @@ export default function CrawlReplay({ run, onOpenSky }: { run: RunBundle; onOpen
               ))}
             </g>
           )}
-          {/* the probe: a star marking the section being worked on */}
+          {/* the probe: a glowing orb marking the section being worked on */}
           <g className="probe" style={{ transform: `translate(${sx}px, ${sy}px)` }}>
             <circle r={30} fill="url(#probe-glow)" />
-            <g className="probe-spin">
-              <path d={starPath(DEFAULT_CONFIG.starPoints, 11)} className="probe-star" />
-            </g>
+            <circle r={9} fill="url(#orb-shade)" className="probe-orb" />
           </g>
         </svg>
         {hovered && (
