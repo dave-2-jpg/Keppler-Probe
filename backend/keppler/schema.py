@@ -5,7 +5,7 @@ from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field
 
-NodeKind = Literal["theorem", "definition", "concept", "formula", "example", "person"]
+NodeKind = Literal["theorem", "definition", "concept", "formula", "example", "pitfall", "person"]
 EdgeType = Literal["depends_on", "proves", "generalizes", "example_of", "uses_formula", "related_to"]
 NODE_KINDS: tuple[str, ...] = NodeKind.__args__  # type: ignore[attr-defined]
 EDGE_TYPES: tuple[str, ...] = EdgeType.__args__  # type: ignore[attr-defined]
@@ -59,6 +59,10 @@ class Node(BaseModel):
     section_id: Optional[str] = None
     chapter_id: Optional[str] = None
     stub: bool = False                      # referenced as a prerequisite but never defined
+    quote: Optional[str] = None             # short exact span from the cited page (reader or Tier 0)
+    confirmed: Optional[bool] = None        # local confirmations passed (None = not checked)
+    checks: dict[str, bool] = Field(default_factory=dict)  # quote_on_page, numbers_match, page_in_section
+    resolved_by: Literal["reader", "index", "sample"] = "reader"
     # celestial layout hints, filled in by celestial.py
     body: Body = "planet"
     orbits: Optional[str] = None
@@ -102,3 +106,4 @@ class RunManifest(BaseModel):
     cost_usd: float = 0.0
     audit: dict[str, Any] = Field(default_factory=dict)
     sample: bool = False
+    live: bool = False                      # the run is still in progress (events.jsonl is growing)

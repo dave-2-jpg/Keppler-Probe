@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 ROOT_DIR = BACKEND_DIR.parent
 load_dotenv(BACKEND_DIR / ".env")
+load_dotenv(ROOT_DIR / ".env")   # either location works; neither is committed
 
 DATA_DIR = Path(os.environ.get("KEPPLER_DATA_DIR", ROOT_DIR / "data"))
 RUNS_DIR = DATA_DIR / "runs"
@@ -28,7 +29,7 @@ PRICES = {
 }
 
 # Bump when a prompt changes so cached LLM answers are not reused.
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"
 
 # Scout weights (alpha, beta, gamma, delta in Search-Mechanic.md section 4, stage 2).
 W_SEM = 1.0
@@ -40,7 +41,9 @@ DEFAULT_BUDGET_TOKENS = 150_000   # B: max section-text tokens the reader may re
 MAX_READ_TOKENS = 12_000          # a section bigger than this is opened into its children
 PREREQ_BOOST = 1.5                # added to the score of a section that defines a missing prerequisite
 MAX_PREREQ_HOPS = 3
-READER_CONCURRENCY = 4
+READER_CONCURRENCY = 4             # parallel API calls (reader, indexer and scout batches)
+API_MAX_RETRIES = 5                # SDK retries with exponential backoff
+SCOUT_MIN_SEM = 0.3                # Tier 1: a candidate rated below this (0-1) is not sent to the reader
 VISION_EQ_DENSITY = 4.0           # equations per page above which the reader also gets page images
 VISION_MAX_PAGES = 20
 VERBATIM_MIN_SCORE = 90           # rapidfuzz partial-ratio needed to accept exact wording

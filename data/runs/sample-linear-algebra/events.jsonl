@@ -1,0 +1,89 @@
+{"t": "run", "title": "Sample: Linear Algebra (demo data)", "goal": "Final exam: eigenvalues, diagonalization and the spectral theorem", "docs": [{"id": "sample-229773", "title": "Sample: Linear Algebra Notes", "file": "sample.pdf", "pages": 29}]}
+{"t": "progress", "done": 0, "total": 6}
+{"t": "section", "doc": "sample-229773", "page": 19, "title": "3 Eigenvalues", "id": "sample-229773:s8"}
+{"t": "page", "doc": "sample-229773", "page": 19, "w": 595.0, "h": 842.0}
+{"t": "look", "doc": "sample-229773", "page": 19, "bbox": [61.0, 68.1, 205.3, 101.0], "kind": "heading"}
+{"t": "look", "doc": "sample-229773", "page": 19, "bbox": [80.3, 68.1, 205.3, 101.0], "kind": "keyword"}
+{"t": "look", "doc": "sample-229773", "page": 19, "bbox": [61.0, 111.4, 299.5, 133.8], "kind": "heading"}
+{"t": "look", "doc": "sample-229773", "page": 19, "bbox": [61.0, 143.0, 523.5, 172.4], "kind": "definition"}
+{"t": "look", "doc": "sample-229773", "page": 19, "bbox": [61.0, 156.2, 183.6, 172.4], "kind": "equation"}
+{"t": "page", "doc": "sample-229773", "page": 20, "w": 595.0, "h": 842.0}
+{"t": "look", "doc": "sample-229773", "page": 20, "bbox": [101.0, 91.9, 238.8, 108.0], "kind": "equation"}
+{"t": "page", "doc": "sample-229773", "page": 22, "w": 595.0, "h": 842.0}
+{"t": "look", "doc": "sample-229773", "page": 22, "bbox": [61.0, 67.9, 201.0, 90.4], "kind": "heading"}
+{"t": "look", "doc": "sample-229773", "page": 22, "bbox": [87.7, 67.9, 201.0, 90.4], "kind": "keyword"}
+{"t": "look", "doc": "sample-229773", "page": 22, "bbox": [61.0, 99.6, 530.4, 128.9], "kind": "theorem"}
+{"t": "look", "doc": "sample-229773", "page": 22, "bbox": [61.0, 99.6, 107.3, 116.0], "kind": "keyword"}
+{"t": "page", "doc": "sample-229773", "page": 23, "w": 595.0, "h": 842.0}
+{"t": "look", "doc": "sample-229773", "page": 23, "bbox": [61.0, 67.7, 532.3, 84.1], "kind": "equation"}
+{"t": "look", "doc": "sample-229773", "page": 23, "bbox": [61.0, 67.7, 532.3, 97.0], "kind": "example"}
+{"t": "look", "doc": "sample-229773", "page": 23, "bbox": [426.4, 67.7, 483.2, 83.8], "kind": "keyword"}
+{"t": "page", "doc": "sample-229773", "page": 24, "w": 595.0, "h": 842.0}
+{"t": "look", "doc": "sample-229773", "page": 24, "bbox": [61.0, 67.7, 527.1, 97.0], "kind": "pitfall"}
+{"t": "page", "doc": "sample-229773", "page": 25, "w": 595.0, "h": 842.0}
+{"t": "look", "doc": "sample-229773", "page": 25, "bbox": [61.0, 67.9, 244.0, 90.4], "kind": "heading"}
+{"t": "look", "doc": "sample-229773", "page": 25, "bbox": [118.5, 67.9, 176.4, 90.4], "kind": "keyword"}
+{"t": "look", "doc": "sample-229773", "page": 25, "bbox": [180.8, 67.9, 244.0, 90.4], "kind": "keyword"}
+{"t": "look", "doc": "sample-229773", "page": 25, "bbox": [61.0, 99.6, 422.7, 116.0], "kind": "definition"}
+{"t": "page", "doc": "sample-229773", "page": 19, "w": 595.0, "h": 842.0}
+{"t": "extract", "doc": "sample-229773", "page": 19, "bbox": [61.0, 143.0, 523.5, 172.4], "item_id": "eigenvalue"}
+{"t": "item", "id": "eigenvalue", "type": "definition", "text": "Eigenvalue and eigenvector", "value": "A\\mathbf{v} = \\lambda \\mathbf{v}", "page": 19, "doc": "sample-229773", "section": "sample-229773:s9", "importance": 5, "resolved_by": "sample"}
+{"t": "progress", "done": 1, "total": 6}
+{"t": "page", "doc": "sample-229773", "page": 20, "w": 595.0, "h": 842.0}
+{"t": "extract", "doc": "sample-229773", "page": 20, "bbox": [101.0, 91.9, 238.8, 108.0], "item_id": "characteristic-polynomial"}
+{"t": "item", "id": "characteristic-polynomial", "type": "formula", "text": "Characteristic polynomial", "value": "p(\\lambda) = \\det(A - \\lambda I)", "page": 20, "doc": "sample-229773", "section": "sample-229773:s9", "importance": 4, "resolved_by": "sample"}
+{"t": "progress", "done": 2, "total": 6}
+{"t": "page", "doc": "sample-229773", "page": 21, "w": 595.0, "h": 842.0}
+{"t": "extract", "doc": "sample-229773", "page": 21, "bbox": [145.4, 67.7, 374.2, 83.8], "item_id": "cayley"}
+{"t": "item", "id": "cayley", "type": "person", "text": "Arthur Cayley", "value": "Arthur Cayley stated in 1858 that every square matrix satisfies its own characteristic polynomial,", "page": 21, "doc": "sample-229773", "section": "sample-229773:s9", "importance": 1, "resolved_by": "sample"}
+{"t": "progress", "done": 3, "total": 6}
+{"t": "page", "doc": "sample-229773", "page": 22, "w": 595.0, "h": 842.0}
+{"t": "extract", "doc": "sample-229773", "page": 22, "bbox": [61.0, 99.6, 530.4, 128.9], "item_id": "diagonalization"}
+{"t": "item", "id": "diagonalization", "type": "theorem", "text": "Diagonalization theorem", "value": "A = PDP^{-1}", "page": 22, "doc": "sample-229773", "section": "sample-229773:s10", "importance": 5, "resolved_by": "sample"}
+{"t": "progress", "done": 4, "total": 6}
+{"t": "page", "doc": "sample-229773", "page": 23, "w": 595.0, "h": 842.0}
+{"t": "extract", "doc": "sample-229773", "page": 23, "bbox": [132.8, 67.7, 279.6, 84.1], "item_id": "diag-example"}
+{"t": "item", "id": "diag-example", "type": "example", "text": "Diagonalizing a 2×2 matrix", "value": "We diagonalize a two by two matrix step by step.", "page": 23, "doc": "sample-229773", "section": "sample-229773:s10", "importance": 2, "resolved_by": "sample"}
+{"t": "progress", "done": 5, "total": 6}
+{"t": "page", "doc": "sample-229773", "page": 24, "w": 595.0, "h": 842.0}
+{"t": "extract", "doc": "sample-229773", "page": 24, "bbox": [61.0, 67.7, 527.1, 97.0], "item_id": "repeated-eigenvalue-pitfall"}
+{"t": "item", "id": "repeated-eigenvalue-pitfall", "type": "pitfall", "text": "Repeated eigenvalues do not guarantee diagonalizability", "value": "A matrix with a repeated eigenvalue need not be diagonalizable: the matrix [[1, 1],", "page": 24, "doc": "sample-229773", "section": "sample-229773:s10", "importance": 4, "resolved_by": "sample"}
+{"t": "progress", "done": 6, "total": 6}
+{"t": "page", "doc": "sample-229773", "page": 25, "w": 595.0, "h": 842.0}
+{"t": "extract", "doc": "sample-229773", "page": 25, "bbox": [245.8, 99.6, 422.7, 115.7], "item_id": "symmetric-matrix"}
+{"t": "item", "id": "symmetric-matrix", "type": "definition", "text": "Symmetric matrix", "value": "A^T = A", "page": 25, "doc": "sample-229773", "section": "sample-229773:s11", "importance": 3, "resolved_by": "sample"}
+{"t": "progress", "done": 7, "total": 7}
+{"t": "page", "doc": "sample-229773", "page": 26, "w": 595.0, "h": 842.0}
+{"t": "extract", "doc": "sample-229773", "page": 26, "bbox": [61.0, 67.7, 520.7, 97.0], "item_id": "spectral-theorem"}
+{"t": "item", "id": "spectral-theorem", "type": "theorem", "text": "Spectral theorem", "value": "A = Q\\Lambda Q^T", "page": 26, "doc": "sample-229773", "section": "sample-229773:s11", "importance": 5, "resolved_by": "sample"}
+{"t": "progress", "done": 8, "total": 8}
+{"t": "page", "doc": "sample-229773", "page": 4, "w": 595.0, "h": 842.0}
+{"t": "extract", "doc": "sample-229773", "page": 4, "bbox": [87.7, 67.9, 272.5, 116.0], "item_id": "matrix"}
+{"t": "item", "id": "matrix", "type": "definition", "text": "Matrix", "value": "Definition 1.4 (Matrix). An m by n matrix is a rectangular array of numbers with m rows and n columns.", "page": 4, "doc": "sample-229773", "section": "sample-229773:s2", "importance": 2, "resolved_by": "index"}
+{"t": "progress", "done": 9, "total": 9}
+{"t": "page", "doc": "sample-229773", "page": 16, "w": 595.0, "h": 842.0}
+{"t": "extract", "doc": "sample-229773", "page": 16, "bbox": [87.7, 67.9, 299.1, 116.0], "item_id": "determinant"}
+{"t": "item", "id": "determinant", "type": "definition", "text": "Determinant", "value": "Definition 2.6 (Determinant). The determinant of a square matrix A is the signed volume scaling factor of the linear map", "page": 16, "doc": "sample-229773", "section": "sample-229773:s7", "importance": 2, "resolved_by": "index"}
+{"t": "progress", "done": 10, "total": 10}
+{"t": "page", "doc": "sample-229773", "page": 14, "w": 595.0, "h": 842.0}
+{"t": "extract", "doc": "sample-229773", "page": 14, "bbox": [61.0, 67.7, 521.3, 97.0], "item_id": "invertible-matrix-theorem"}
+{"t": "item", "id": "invertible-matrix-theorem", "type": "theorem", "text": "Invertible Matrix Theorem", "value": "Theorem 2.5 (Invertible Matrix Theorem). Let A be an n by n matrix. Then A is invertible if and only", "page": 14, "doc": "sample-229773", "section": "sample-229773:s6", "importance": 2, "resolved_by": "index"}
+{"t": "progress", "done": 11, "total": 11}
+{"t": "page", "doc": "sample-229773", "page": 3, "w": 595.0, "h": 842.0}
+{"t": "extract", "doc": "sample-229773", "page": 3, "bbox": [141.0, 67.7, 214.6, 84.1], "item_id": "orthogonality"}
+{"t": "item", "id": "orthogonality", "type": "definition", "text": "Orthogonality", "value": "Definition 1.3 (Orthogonality). Vectors u and v are orthogonal if u · v = 0.", "page": 3, "doc": "sample-229773", "section": "sample-229773:s1", "importance": 2, "resolved_by": "index"}
+{"t": "progress", "done": 12, "total": 12}
+{"t": "confirm", "id": "eigenvalue", "ok": true, "checks": {"quote_on_page": true, "numbers_match": true, "page_in_section": true}}
+{"t": "confirm", "id": "characteristic-polynomial", "ok": true, "checks": {"quote_on_page": true, "numbers_match": true, "page_in_section": true}}
+{"t": "confirm", "id": "cayley", "ok": true, "checks": {"quote_on_page": true, "numbers_match": true, "page_in_section": true}}
+{"t": "confirm", "id": "diagonalization", "ok": true, "checks": {"quote_on_page": true, "numbers_match": true, "page_in_section": true}}
+{"t": "confirm", "id": "diag-example", "ok": false, "checks": {"quote_on_page": false, "numbers_match": true, "page_in_section": true}}
+{"t": "confirm", "id": "repeated-eigenvalue-pitfall", "ok": true, "checks": {"quote_on_page": true, "numbers_match": true, "page_in_section": true}}
+{"t": "confirm", "id": "symmetric-matrix", "ok": true, "checks": {"quote_on_page": true, "numbers_match": true, "page_in_section": true}}
+{"t": "confirm", "id": "spectral-theorem", "ok": true, "checks": {"quote_on_page": true, "numbers_match": true, "page_in_section": true}}
+{"t": "confirm", "id": "matrix", "ok": true, "checks": {"quote_on_page": true, "numbers_match": true, "page_in_section": true}}
+{"t": "confirm", "id": "determinant", "ok": true, "checks": {"quote_on_page": true, "numbers_match": true, "page_in_section": true}}
+{"t": "confirm", "id": "invertible-matrix-theorem", "ok": true, "checks": {"quote_on_page": true, "numbers_match": true, "page_in_section": true}}
+{"t": "confirm", "id": "orthogonality", "ok": true, "checks": {"quote_on_page": true, "numbers_match": true, "page_in_section": true}}
+{"t": "progress", "done": 12, "total": 12}
+{"t": "report", "findings": [{"id": "eigenvalue", "type": "definition", "text": "Eigenvalue and eigenvector", "value": "A\\mathbf{v} = \\lambda \\mathbf{v}", "page": 19, "doc": "sample-229773", "importance": 5, "confirmed": true}, {"id": "characteristic-polynomial", "type": "formula", "text": "Characteristic polynomial", "value": "p(\\lambda) = \\det(A - \\lambda I)", "page": 20, "doc": "sample-229773", "importance": 4, "confirmed": true}, {"id": "cayley", "type": "person", "text": "Arthur Cayley", "value": "Arthur Cayley stated in 1858 that every square matrix satisfies its own characteristic polynomial,", "page": 21, "doc": "sample-229773", "importance": 1, "confirmed": true}, {"id": "diagonalization", "type": "theorem", "text": "Diagonalization theorem", "value": "A = PDP^{-1}", "page": 22, "doc": "sample-229773", "importance": 5, "confirmed": true}, {"id": "diag-example", "type": "example", "text": "Diagonalizing a 2×2 matrix", "value": "We diagonalize a two by two matrix step by step.", "page": 23, "doc": "sample-229773", "importance": 2, "confirmed": false}, {"id": "repeated-eigenvalue-pitfall", "type": "pitfall", "text": "Repeated eigenvalues do not guarantee diagonalizability", "value": "A matrix with a repeated eigenvalue need not be diagonalizable: the matrix [[1, 1],", "page": 24, "doc": "sample-229773", "importance": 4, "confirmed": true}, {"id": "symmetric-matrix", "type": "definition", "text": "Symmetric matrix", "value": "A^T = A", "page": 25, "doc": "sample-229773", "importance": 3, "confirmed": true}, {"id": "spectral-theorem", "type": "theorem", "text": "Spectral theorem", "value": "A = Q\\Lambda Q^T", "page": 26, "doc": "sample-229773", "importance": 5, "confirmed": true}, {"id": "matrix", "type": "definition", "text": "Matrix", "value": "Definition 1.4 (Matrix). An m by n matrix is a rectangular array of numbers with m rows and n columns.", "page": 4, "doc": "sample-229773", "importance": 2, "confirmed": true}, {"id": "determinant", "type": "definition", "text": "Determinant", "value": "Definition 2.6 (Determinant). The determinant of a square matrix A is the signed volume scaling factor of the linear map", "page": 16, "doc": "sample-229773", "importance": 2, "confirmed": true}, {"id": "invertible-matrix-theorem", "type": "theorem", "text": "Invertible Matrix Theorem", "value": "Theorem 2.5 (Invertible Matrix Theorem). Let A be an n by n matrix. Then A is invertible if and only", "page": 14, "doc": "sample-229773", "importance": 2, "confirmed": true}, {"id": "orthogonality", "type": "definition", "text": "Orthogonality", "value": "Definition 1.3 (Orthogonality). Vectors u and v are orthogonal if u · v = 0.", "page": 3, "doc": "sample-229773", "importance": 2, "confirmed": true}], "checks": {"passed": 11, "total": 12}}

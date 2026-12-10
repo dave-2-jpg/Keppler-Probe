@@ -3,28 +3,46 @@
  "title": "Sample: Linear Algebra (demo data)",
  "goal": "Final exam: eigenvalues, diagonalization and the spectral theorem",
  "mode": "goal",
- "created": "2026-12-10T06:09:32+00:00",
+ "created": "2026-12-10T08:01:11+00:00",
  "documents": [
   {
-   "id": "sample-linear-algebra",
+   "id": "sample-229773",
    "title": "Sample: Linear Algebra Notes",
-   "file_name": "(sample, no PDF)",
-   "sha256": "sample",
-   "page_count": 110,
+   "file_name": "sample.pdf",
+   "sha256": "2297737894786fe5486e86ae081f585a7b778ce45b166b30e8a1779367961e3a",
+   "page_count": 29,
    "has_toc": true,
-   "has_back_index": false
+   "has_back_index": true
   }
  ],
  "budget_tokens": 150000,
- "spent_tokens": 66000,
- "sections_read": 9,
+ "spent_tokens": 545,
+ "sections_read": 1,
  "sections_total": 12,
- "node_count": 19,
- "edge_count": 21,
+ "node_count": 12,
+ "edge_count": 11,
  "usage": {},
  "cost_usd": 0.0,
  "audit": {
-  "note": "Hand-written sample data. Not extracted from a real PDF."
+  "dropped_edges": 0,
+  "citation_sample": 4,
+  "citation_failed": [
+   "repeated-eigenvalue-pitfall"
+  ],
+  "verbatim_verified": 8,
+  "verbatim_unverified": 0,
+  "unresolved_prerequisites": 0,
+  "flagged_sections": [],
+  "recall_checks": [],
+  "confirmations": {
+   "passed": 11,
+   "total": 12,
+   "unconfirmed": [
+    "diag-example"
+   ]
+  },
+  "note": "Sample data: a generated PDF with hand-written answers in place of the model calls. Parse, ranking, events and confirmations are real."
  },
- "sample": true
+ "sample": true,
+ "live": false
 }

@@ -13,12 +13,14 @@ Put `ANTHROPIC_API_KEY=...` in `backend/.env` before a real run.
 
 ## Process PDFs (offline pipeline, from `backend/`)
 ```
-python -m keppler plan book.pdf --goal "Midterm: inverse kinematics"   # free dry run + cost estimate
+python -m keppler plan book.pdf --goal "Midterm: inverse kinematics"   # free (Tier 0 only): what run will read + cost ceiling
 python -m keppler run  book.pdf more.pdf --goal "..." [--budget 150000] [--coverage]
-python -m keppler demo   # hand-written sample run, no API calls
+python -m keppler demo   # sample PDF + full event stream, no API calls
 python -m keppler list
 ```
-Runs are saved to `data/runs/<id>/` (manifest, sections, graph, trace).
+Runs are saved to `data/runs/<id>/` (manifest, sections, graph, trace, `events.jsonl`, `sources.json`).
+The website's **Probe survey** tab replays `events.jsonl` over the real PDF pages (live while a run is going),
+and **Report** shows the discovery cards with page cites and the confirmation count. See `CLAUDE.md` for the tiers.
 
 ## Website
 Built site, served by the API on one port:

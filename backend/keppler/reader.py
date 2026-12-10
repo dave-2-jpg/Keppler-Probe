@@ -1,4 +1,6 @@
-"""Stage 3: the reader agent extracts nodes and edges from one section, then code validates and verifies them."""
+"""Stage 3 (Tier 2, large model, cached by inputs): the reader extracts nodes and edges from the selected
+pages of one section only, then code validates and verifies them. The instructions and the book outline are
+a shared, prompt-cached prefix across reader calls."""
 from __future__ import annotations
 
 import base64
@@ -16,19 +18,22 @@ from .schema import EDGE_TYPES, NODE_KINDS, Edge, Node, Section
 SYSTEM = """You are the reader agent of a study tool that turns textbooks into a knowledge map for exam revision.
 
 You get one textbook section (text with [[page N]] markers; sometimes also the page images) and the student's goal.
-Extract only what serves the goal and is worth studying: theorems, definitions, core concepts, key formulas,
-important worked examples, and people the book credits for a result. Skip anecdotes, exercises and filler.
+Extract only what serves the goal and is worth studying: theorems and results, definitions, core concepts,
+key equations, important worked examples, common pitfalls the book warns about, prerequisite concepts, and
+people the book credits for a result. Skip anecdotes, exercises and filler.
 
 For each node:
 - id: lowercase-kebab-case from its name (e.g. "inverse-kinematics"). Reuse an id from KNOWN NODES when the
   section talks about the same thing.
-- kind: theorem | definition | concept | formula | example | person.
+- kind: theorem | definition | concept | formula | example | pitfall | person.
 - verbatim: for theorems, definitions and formulas, copy the statement EXACTLY as printed, word for word,
   from the section text (no paraphrase, no fixes). Otherwise empty string.
 - plain_english: 1-3 sentences a struggling student understands; no jargon left unexplained.
 - latex: the key formula in LaTeX (no $ delimiters) if the node has one, else empty string.
 - importance: 1-5, how likely it is to matter on an exam for this goal.
 - page: the [[page N]] where it is stated.
+- quote: a short span (5-25 words) copied EXACTLY from that page that shows the item, e.g. the start of its
+  statement or the line containing the equation. Never paraphrase it; it is used to find and confirm the item.
 - aliases: other names the book uses for it.
 
 Edges (source -> target): depends_on (source needs target first), proves, generalizes, example_of,
@@ -39,7 +44,7 @@ KNOWN NODES. Never point an edge at a node to itself."""
 SCHEMA = obj({
     "nodes": arr(obj({
         "id": STR, "kind": {"type": "string", "enum": list(NODE_KINDS)}, "name": STR, "aliases": arr(STR),
-        "verbatim": STR, "plain_english": STR, "latex": STR, "importance": INT, "page": INT})),
+        "verbatim": STR, "quote": STR, "plain_english": STR, "latex": STR, "importance": INT, "page": INT})),
     "edges": arr(obj({"source": STR, "target": STR, "type": {"type": "string", "enum": list(EDGE_TYPES)}})),
     "prerequisites": arr(obj({"id": STR, "name": STR})),
 })
@@ -98,7 +103,17 @@ def _validate(raw: dict, s: Section, known: set[str]) -> list[str]:
     return errs
 
 
-def read_section(lib: Library, s: Section, goal: str, known: dict[str, str]) -> ReadResult:
+def book_outline(lib: Library) -> str:
+    """Section titles and page ranges: shared by every reader call, so it sits in the cached prefix."""
+    lines = []
+    for d in lib.docs.values():
+        lines.append(f"BOOK: {d.doc.title} ({d.doc.page_count} pages)")
+        for s in d.sections:
+            lines.append(f"{'  ' * (s.level - 1)}{s.title} (pp. {s.page_start}-{s.page_end})")
+    return "BOOK OUTLINE (for orientation; read only the section you are given):\n" + "\n".join(lines)
+
+
+def read_section(lib: Library, s: Section, goal: str, known: dict[str, str], outline: str = "") -> ReadResult:
     """Call the reader; on validation failure retry once with the errors, then flag the section."""
     text = lib.text(s)
     density = s.equation_count / max(1, s.pages)
@@ -117,8 +132,8 @@ def read_section(lib: Library, s: Section, goal: str, known: dict[str, str]) -> 
     raw = None
     for attempt in range(2):
         try:
-            raw = structured(model=READER_MODEL, system=SYSTEM, content=content, schema=SCHEMA,
-                             max_tokens=16000, effort=READER_EFFORT)
+            raw = structured(model=READER_MODEL, system=[SYSTEM, outline] if outline else SYSTEM,
+                             content=content, schema=SCHEMA, max_tokens=16000, effort=READER_EFFORT)
         except LLMError as e:
             result.errors = [str(e)]
             result.flagged = True
@@ -142,7 +157,7 @@ def read_section(lib: Library, s: Section, goal: str, known: dict[str, str]) -> 
                     aliases=[a.strip() for a in n["aliases"] if a.strip()], plain_english=n["plain_english"].strip(),
                     latex=n["latex"].strip() or None, importance=max(1, min(5, n["importance"])),
                     doc_id=s.doc_id, source_page=n["page"], section_id=s.id,
-                    chapter_id=lib.chapter_of(s.id).id)
+                    chapter_id=lib.chapter_of(s.id).id, quote=n["quote"].strip() or None)
         claim = n["verbatim"].strip()
         if claim:
             pages_text = "\n".join(doc.pages[p - 1] for p in range(max(s.page_start, n["page"] - 1),

@@ -8,7 +8,7 @@ from typing import Any
 import anthropic
 
 from .cache import DiskCache, stable_hash
-from .config import PRICES, PROMPT_VERSION, READER_MODEL
+from .config import API_MAX_RETRIES, PRICES, PROMPT_VERSION, READER_MODEL
 
 _client: anthropic.Anthropic | None = None
 _cache = DiskCache("llm")
@@ -23,7 +23,8 @@ class LLMError(RuntimeError):
 def client() -> anthropic.Anthropic:
     global _client
     if _client is None:
-        _client = anthropic.Anthropic()
+        # The SDK retries 408/409/429/5xx and connection errors with exponential backoff.
+        _client = anthropic.Anthropic(max_retries=API_MAX_RETRIES)
     return _client
 
 
@@ -60,9 +61,13 @@ def cost_usd(u: dict[str, dict[str, int]] | None = None) -> float:
     return round(total, 4)
 
 
-def structured(*, model: str, system: str, content: list[dict[str, Any]] | str, schema: dict[str, Any],
+def structured(*, model: str, system: str | list[str], content: list[dict[str, Any]] | str, schema: dict[str, Any],
                max_tokens: int = 16000, effort: str | None = None) -> dict[str, Any]:
-    """One Messages call whose reply must be JSON matching `schema`. Cached on disk by its inputs."""
+    """One Messages call whose reply must be JSON matching `schema`. Cached on disk by its inputs.
+
+    `system` may be a list of text blocks: put the parts shared by many calls first (instructions, then the
+    book outline). The last block carries the prompt-cache breakpoint, so the shared prefix is cached
+    across calls; per-call material goes in `content`."""
     key = stable_hash({"v": PROMPT_VERSION, "model": model, "system": system, "content": content,
                        "schema": schema, "effort": effort})
     hit = _cache.get(key)
@@ -72,9 +77,12 @@ def structured(*, model: str, system: str, content: list[dict[str, Any]] | str, 
     output_config: dict[str, Any] = {"format": {"type": "json_schema", "schema": schema}}
     if effort:
         output_config["effort"] = effort
+    parts = [system] if isinstance(system, str) else list(system)
+    system_blocks: list[dict[str, Any]] = [{"type": "text", "text": t} for t in parts]
+    system_blocks[-1]["cache_control"] = {"type": "ephemeral"}
     kwargs: dict[str, Any] = dict(
         model=model, max_tokens=max_tokens,
-        system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
+        system=system_blocks,
         messages=[{"role": "user", "content": content}],
         output_config=output_config,
     )

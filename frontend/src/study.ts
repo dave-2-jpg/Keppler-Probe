@@ -69,6 +69,7 @@ export const KIND_LABEL: Record<string, string> = {
   concept: 'Concept',
   formula: 'Formula',
   example: 'Worked example',
+  pitfall: 'Common pitfall',
   person: 'Person',
 }
 

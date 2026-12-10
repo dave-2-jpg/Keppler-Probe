@@ -5,3 +5,7 @@ frontend/node_modules/
 frontend/dist/
 data/cache/
 data/books/
+.env
+# Your own runs stay local (they contain text from your books); only the generated sample is committed.
+data/runs/*
+!data/runs/sample-linear-algebra/

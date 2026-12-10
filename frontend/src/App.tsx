@@ -3,16 +3,18 @@ import { listRuns, loadRun } from './api'
 import CelestialBackground from './celestial/CelestialBackground'
 import { starPath } from './celestial/shape'
 import CrawlReplay from './crawl/CrawlReplay'
+import MissionReport from './report/MissionReport'
+import SurveyView from './survey/SurveyView'
 import ConstellationView from './sky/ConstellationView'
 import type { RunBundle, RunManifest } from './types'
 
-type Tab = 'crawl' | 'sky'
+type Tab = 'survey' | 'sky' | 'report'
 
 export default function App() {
   const [runs, setRuns] = useState<RunManifest[] | null>(null)
   const [runId, setRunId] = useState<string | null>(() => new URLSearchParams(location.search).get('run'))
   const [run, setRun] = useState<RunBundle | null>(null)
-  const [tab, setTab] = useState<Tab>('crawl')
+  const [tab, setTab] = useState<Tab>('survey')
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -30,6 +32,16 @@ export default function App() {
     history.replaceState(null, '', `?run=${encodeURIComponent(runId)}`)
     loadRun(runId).then(setRun).catch((e) => setError(e.message))
   }, [runId])
+
+  // A run still in progress: refresh it until it finishes (the survey streams its own events).
+  const live = !!run?.manifest.live
+  useEffect(() => {
+    if (!live || !runId) return
+    const t = setInterval(() => {
+      loadRun(runId).then((r) => { if (!r.manifest.live) setRun(r) }).catch(() => {})
+    }, 4000)
+    return () => clearInterval(t)
+  }, [live, runId])
 
   return (
     <div className="app">
@@ -49,8 +61,9 @@ export default function App() {
           </select>
         )}
         <nav>
-          <button className={tab === 'crawl' ? 'on' : ''} aria-pressed={tab === 'crawl'} onClick={() => setTab('crawl')}>Probe crawl</button>
+          <button className={tab === 'survey' ? 'on' : ''} aria-pressed={tab === 'survey'} onClick={() => setTab('survey')}>Probe survey</button>
           <button className={tab === 'sky' ? 'on' : ''} aria-pressed={tab === 'sky'} onClick={() => setTab('sky')}>Constellation</button>
+          <button className={tab === 'report' ? 'on' : ''} aria-pressed={tab === 'report'} onClick={() => setTab('report')}>Report</button>
         </nav>
         {run && (
           <div className="run-meta">
@@ -60,7 +73,7 @@ export default function App() {
         )}
       </header>
       {run?.manifest.sample && (
-        <div className="sample-banner" data-avoid>Sample data, written by hand to demo the interface. It was not extracted from a real PDF.</div>
+        <div className="sample-banner" data-avoid>Sample data: a generated practice PDF, surveyed by the real free pipeline, with hand-written answers standing in for the model calls.</div>
       )}
       <main>
         {error && <div className="empty" data-avoid>{error}</div>}
@@ -71,8 +84,16 @@ export default function App() {
           </div>
         )}
         {!error && runId && !run && <div className="empty" data-avoid>Loading…</div>}
-        {run && tab === 'crawl' && <CrawlReplay key={run.manifest.id} run={run} onOpenSky={() => setTab('sky')} />}
+        {run && tab === 'survey' && (
+          <SurveyView
+            key={run.manifest.id}
+            run={run}
+            onOpenReport={() => setTab('report')}
+            fallback={<CrawlReplay run={run} onOpenSky={() => setTab('sky')} />}
+          />
+        )}
         {run && tab === 'sky' && <ConstellationView key={run.manifest.id} run={run} />}
+        {run && tab === 'report' && <MissionReport key={run.manifest.id} run={run} />}
       </main>
     </div>
   )
