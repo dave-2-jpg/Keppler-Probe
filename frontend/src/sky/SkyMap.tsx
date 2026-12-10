@@ -20,11 +20,11 @@ interface Props {
 }
 
 const EDGE_COLOR: Record<string, string> = {
-  depends_on: '255,181,71',
-  proves: '77,141,255',
-  generalizes: '62,230,196',
+  depends_on: '255,194,97',
+  proves: '132,173,255',
+  generalizes: '79,240,207',
   example_of: '160,240,220',
-  uses_formula: '255,90,78',
+  uses_formula: '255,129,112',
   related_to: '161,161,170',
 }
 
@@ -165,11 +165,14 @@ export default function SkyMap(props: Props) {
       }
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      ctx.fillStyle = '#000000'
+      const bg = ctx.createRadialGradient(w * 0.6, 0, 0, w * 0.6, 0, Math.max(w, h))
+      bg.addColorStop(0, '#0f1a35')
+      bg.addColorStop(0.6, '#070b17')
+      ctx.fillStyle = bg
       ctx.fillRect(0, 0, w, h)
       for (const s of BG_STARS) {
         const tw = reduced.matches ? 0.85 : 0.7 + 0.3 * Math.sin(time * 0.001 + s.x * 40)
-        ctx.globalAlpha = s.a * tw
+        ctx.globalAlpha = s.a * tw * 0.7
         ctx.fillStyle = `rgb(${s.c})`
         ctx.beginPath()
         ctx.arc(((s.x * w + t.x * 0.03) % w + w) % w, ((s.y * h + t.y * 0.03) % h + h) % h, s.r, 0, Math.PI * 2)
@@ -234,9 +237,9 @@ export default function SkyMap(props: Props) {
 
       // Study path.
       if (path && path.length > 1) {
-        ctx.strokeStyle = 'rgba(255,181,71,0.9)'
+        ctx.strokeStyle = 'rgba(255,194,97,0.9)'
         ctx.lineWidth = 2.4 / t.k
-        ctx.shadowColor = 'rgba(255,181,71,0.8)'
+        ctx.shadowColor = 'rgba(255,194,97,0.8)'
         ctx.shadowBlur = 12
         ctx.beginPath()
         path.forEach((id, i) => {
@@ -256,7 +259,7 @@ export default function SkyMap(props: Props) {
         drawBody(ctx, p, time, t.k)
         const mark = marks[p.node.id]
         if (mark) {
-          ctx.strokeStyle = mark === 'learned' ? '#3ee6c4' : '#ffb547'
+          ctx.strokeStyle = mark === 'learned' ? '#4ff0cf' : '#ffc261'
           ctx.lineWidth = 1.8 / t.k
           ctx.beginPath()
           ctx.arc(p.x, p.y, p.r + 4 / t.k + 2, 0, Math.PI * 2)
@@ -281,14 +284,12 @@ export default function SkyMap(props: Props) {
       for (const g of layout.galaxies) {
         const [sx, sy] = t.apply([g.x, g.y])
         ctx.font = `700 15px ${FONT}`
-        ctx.fillStyle = 'rgba(245,245,245,0.6)'
-        ctx.fillText(`✦ ${g.title.toUpperCase()} ✦`, sx, sy)
+        pill(ctx, `✦ ${g.title.toUpperCase()} ✦`, sx, sy, 'rgba(238,243,251,0.82)')
       }
       for (const c of layout.constellations) {
         const [sx, sy] = t.apply([c.x, c.y - c.r * 0.82])
-        ctx.font = `600 ${t.k > 0.6 ? 13 : 11}px ${FONT}`
-        ctx.fillStyle = `rgba(${c.color},0.9)`
-        ctx.fillText(c.title, sx, sy)
+        ctx.font = `600 ${t.k > 0.6 ? 14 : 12}px ${FONT}`
+        pill(ctx, c.title, sx, sy, `rgb(${c.color})`, `rgba(${c.color},0.35)`)
       }
       for (const p of layout.placed.values()) {
         const n = p.node
@@ -303,13 +304,12 @@ export default function SkyMap(props: Props) {
         if (!show || alphaOf(n.id) < 0.5) continue
         const [sx, sy] = t.apply([p.x, p.y])
         if (sx < -100 || sy < -50 || sx > w + 100 || sy > h + 50) continue
-        ctx.font = `${n.body === 'star' ? '600 12px' : '500 11px'} ${FONT}`
-        ctx.fillStyle = n.body === 'star' ? 'rgba(255,255,255,0.96)' : n.stub ? 'rgba(161,161,170,0.85)' : 'rgba(245,245,245,0.85)'
-        ctx.fillText(n.name, sx, sy + p.r * t.k + 14)
+        ctx.font = `${n.body === 'star' ? '600 13px' : '500 12px'} ${FONT}`
+        pill(ctx, n.name, sx, sy + p.r * t.k + 17, n.body === 'star' ? '#ffffff' : n.stub ? '#aab6cc' : '#e4ebf7')
         if (pathSet && path) {
           const idx = path.indexOf(n.id)
-          ctx.font = `700 11px ${FONT}`
-          ctx.fillStyle = '#ffb547'
+          ctx.font = `700 12px ${FONT}`
+          ctx.fillStyle = '#ffc261'
           ctx.fillText(String(idx + 1), sx, sy - p.r * t.k - 8)
         }
       }
@@ -319,6 +319,24 @@ export default function SkyMap(props: Props) {
   }, [])
 
   return <canvas ref={canvasRef} className="sky-canvas" />
+}
+
+/** Label on a dark rounded backing, so it stays readable over stars and glows. Font must already be set. */
+function pill(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, fg: string, edge?: string) {
+  const w = ctx.measureText(text).width
+  const size = parseFloat(/(\d+)px/.exec(ctx.font)?.[1] ?? '12')
+  const h = size + 8
+  ctx.fillStyle = 'rgba(7,11,23,0.78)'
+  ctx.beginPath()
+  ctx.roundRect(x - w / 2 - 7, y - size + 1 - 4, w + 14, h, h / 2)
+  ctx.fill()
+  if (edge) {
+    ctx.strokeStyle = edge
+    ctx.lineWidth = 1
+    ctx.stroke()
+  }
+  ctx.fillStyle = fg
+  ctx.fillText(text, x, y)
 }
 
 const FONT = '"Inter Tight Variable", "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif'
@@ -351,8 +369,8 @@ function drawBody(ctx: CanvasRenderingContext2D, p: Placed, time: number, k: num
     const glowR = r * (2.6 + n.brightness * 1.8) * tw
     const g = ctx.createRadialGradient(x, y, 0, x, y, glowR)
     g.addColorStop(0, 'rgba(255,245,225,0.9)')
-    g.addColorStop(0.25, 'rgba(255,181,71,0.32)')
-    g.addColorStop(1, 'rgba(255,181,71,0)')
+    g.addColorStop(0.25, 'rgba(255,194,97,0.32)')
+    g.addColorStop(1, 'rgba(255,194,97,0)')
     ctx.fillStyle = g
     ctx.beginPath()
     ctx.arc(x, y, glowR, 0, Math.PI * 2)
@@ -386,8 +404,8 @@ function drawBody(ctx: CanvasRenderingContext2D, p: Placed, time: number, k: num
     ctx.fill()
   } else if (n.body === 'comet') {
     const tail = ctx.createLinearGradient(x, y, x - 34, y - 18)
-    tail.addColorStop(0, 'rgba(62,230,196,0.7)')
-    tail.addColorStop(1, 'rgba(62,230,196,0)')
+    tail.addColorStop(0, 'rgba(79,240,207,0.7)')
+    tail.addColorStop(1, 'rgba(79,240,207,0)')
     ctx.strokeStyle = tail
     ctx.lineWidth = 3
     ctx.beginPath()

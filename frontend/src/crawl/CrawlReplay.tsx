@@ -139,20 +139,20 @@ export default function CrawlReplay({ run, onOpenSky }: { run: RunBundle; onOpen
         <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="web">
           <defs>
             <radialGradient id="hub">
-              <stop offset="0%" stopColor="#3ee6c4" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="#3ee6c4" stopOpacity="0" />
+              <stop offset="0%" stopColor="#4ff0cf" stopOpacity="0.35" />
+              <stop offset="100%" stopColor="#4ff0cf" stopOpacity="0" />
             </radialGradient>
             <filter id="glow"><feGaussianBlur stdDeviation="4" /></filter>
             <radialGradient id="orb-shade" cx="35%" cy="30%" r="75%">
               <stop offset="0%" stopColor="#ffffff" />
               <stop offset="25%" stopColor="#c9fbef" />
-              <stop offset="60%" stopColor="#3ee6c4" />
+              <stop offset="60%" stopColor="#4ff0cf" />
               <stop offset="100%" stopColor="#0b4a40" />
             </radialGradient>
             <radialGradient id="probe-glow">
-              <stop offset="0%" stopColor="#3ee6c4" stopOpacity="0.55" />
-              <stop offset="45%" stopColor="#3ee6c4" stopOpacity="0.14" />
-              <stop offset="100%" stopColor="#3ee6c4" stopOpacity="0" />
+              <stop offset="0%" stopColor="#4ff0cf" stopOpacity="0.55" />
+              <stop offset="45%" stopColor="#4ff0cf" stopOpacity="0.14" />
+              <stop offset="100%" stopColor="#4ff0cf" stopOpacity="0" />
             </radialGradient>
           </defs>
           <circle cx={C} cy={C} r={60} fill="url(#hub)" />

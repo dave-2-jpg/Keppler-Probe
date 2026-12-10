@@ -49,7 +49,7 @@ export function shapesSignature(shapes: Shape[]): string {
 }
 
 /** Adds every avoid shape to the current path, so `clip('evenodd')` with a full-viewport rect cuts them out. */
-export function addShapesToPath(ctx: CanvasRenderingContext2D, shapes: Shape[], pad = 4) {
+export function addShapesToPath(ctx: CanvasRenderingContext2D, shapes: Shape[], pad = 18) {
   for (const s of shapes) {
     if (s.kind === 'circle') {
       ctx.moveTo(s.x + s.r + pad, s.y)

@@ -64,11 +64,11 @@ export default function MissionReport({ run }: { run: RunBundle }) {
   return (
     <div className="report" ref={ref} data-scroll-root>
       <div className="report-inner">
-        <header className="report-head reveal" data-avoid>
+        <div className="report-head reveal" data-avoid>
           <span className="label">Mission report</span>
           <h2 className="ink-heading"><span className="ink">{manifest.goal}</span></h2>
           <p className="muted">{manifest.title}</p>
-        </header>
+        </div>
         {GROUPS.map((g) => {
           const items = good.filter((n) => g.kinds.includes(n.kind)).sort(order)
           if (!items.length) return null

@@ -8,8 +8,8 @@ import { pageKey, type Mark, type SurveyState } from './replay'
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl
 
-const CYAN = '86,217,255'
-const AMBER = '255,181,71'
+const CYAN = '98,220,255'
+const AMBER = '255,194,97'
 const SLEW_MS = 620
 const STEP_MS = 240 // rough real time between events, used to age marks after a seek
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -173,6 +173,11 @@ export default function PageField({ runId, state }: Props) {
       ctx.clearRect(0, 0, W, H)
       if (!s.doc) return
       ctx.globalAlpha = e
+      // The sheet's edge, since the paper itself blends into the sky.
+      ctx.strokeStyle = 'rgba(132,173,255,0.22)'
+      ctx.lineWidth = 1
+      roundRect(ctx, fit.ox - 0.5, fit.oy - 0.5, fit.pw + 1, fit.ph + 1, 6)
+      ctx.stroke()
       const toScreen = (b: BBox) => ({
         x: fit.ox + b[0] * fit.sc, y: fit.oy + b[1] * fit.sc, w: (b[2] - b[0]) * fit.sc, h: (b[3] - b[1]) * fit.sc,
       })
@@ -323,7 +328,7 @@ function drawProbe(ctx: CanvasRenderingContext2D, x: number, y: number, tilt: nu
   ctx.arc(0, 0, 22, 0, Math.PI * 2)
   ctx.fill()
   // panels
-  ctx.fillStyle = '#0d2a3a'
+  ctx.fillStyle = '#0f2d45'
   ctx.strokeStyle = `rgba(${CYAN},0.95)`
   ctx.lineWidth = 1
   for (const side of [-1, 1]) {

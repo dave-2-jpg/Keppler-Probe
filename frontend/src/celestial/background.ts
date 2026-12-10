@@ -83,7 +83,7 @@ export function buildStarLayers(w: number, h: number, dpr: number, cfg: Celestia
     const x = rnd() * lw
     const y = rnd() * lh
     const r = bright ? 0.9 + rnd() * 0.9 : 0.25 + rnd() * 0.6 // radius: 0.5–1.8px diameter
-    const a = bright ? 0.5 + rnd() * 0.1 : 0.2 + rnd() * 0.3
+    const a = bright ? 0.38 + rnd() * 0.1 : 0.14 + rnd() * 0.22 // kept soft so nearby text stays crisp
     const color = starColor(rnd)
     if (rnd() < 0.045) {
       twinklers.push({ x, y, r, a, color, speed: 0.35 + rnd() * 0.8, phase: rnd() * Math.PI * 2, layer })
@@ -128,7 +128,7 @@ export function buildCluster(w: number, h: number, dpr: number, cfg: CelestialCo
     const color =
       rnd() < 0.3 ? '255,255,255' : side < -0.3 ? (rnd() < 0.6 ? ACCENTS.warm : ACCENTS.amber) : side > 0.3 ? (rnd() < 0.6 ? ACCENTS.cool : ACCENTS.blue) : ACCENTS.amber
     const falloff = Math.exp(-(dx * dx + dy * dy) / (R * R * 0.35))
-    ctx.fillStyle = `rgba(${color},${(0.15 + 0.45 * falloff * rnd()).toFixed(3)})`
+    ctx.fillStyle = `rgba(${color},${(0.1 + 0.35 * falloff * rnd()).toFixed(3)})`
     ctx.beginPath()
     ctx.arc(cx + dx, cy + dy, 0.3 + rnd() * 0.65, 0, Math.PI * 2)
     ctx.fill()
@@ -153,7 +153,7 @@ export function buildPlanets(w: number, h: number, dpr: number, cfg: CelestialCo
     if (clearance(shapes, p.peek.x, p.peek.y) < 8) continue // the visible part would be under content
     drawn++
     // Body: near-black disc.
-    ctx.fillStyle = '#050506'
+    ctx.fillStyle = '#070b17'
     ctx.beginPath()
     ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
     ctx.fill()

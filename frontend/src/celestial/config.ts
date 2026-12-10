@@ -25,14 +25,14 @@ export const DEFAULT_CONFIG: CelestialConfig = {
 
 /** Accent palette (matches the CSS tokens in index.css), as "r,g,b". */
 export const ACCENTS = {
-  warm: '255,90,78',
-  amber: '255,181,71',
-  cool: '62,230,196',
-  blue: '77,141,255',
+  warm: '255,129,112',
+  amber: '255,194,97',
+  cool: '79,240,207',
+  blue: '132,173,255',
 } as const
 
 export const ACCENT_LIST = [ACCENTS.warm, ACCENTS.amber, ACCENTS.cool, ACCENTS.blue]
 
 /** Elements the decoration must keep clear of. `data-avoid="circle"` uses the inscribed circle of the box. */
 export const AVOID_SELECTOR = '[data-avoid]'
-export const AVOID_PAD = 24
+export const AVOID_PAD = 32
