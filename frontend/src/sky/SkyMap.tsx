@@ -57,6 +57,9 @@ export default function SkyMap(props: Props) {
   const zoomRef = useRef<ZoomBehavior<HTMLCanvasElement, unknown> | null>(null)
   const hoverRef = useRef<string | null>(null)
   const sizeRef = useRef({ w: 800, h: 600 })
+  // Draws one frame immediately. Resizing a canvas wipes it, so resize() repaints in the same
+  // task; otherwise the browser paints one blank (black) frame before the next rAF.
+  const paintRef = useRef<((time: number) => void) | null>(null)
 
   // Zoom/pan, resize, click and hover.
   useEffect(() => {
@@ -78,6 +81,7 @@ export default function SkyMap(props: Props) {
       canvas.style.width = `${r.width}px`
       canvas.style.height = `${r.height}px`
       sizeRef.current = { w: r.width, h: r.height }
+      paintRef.current?.(performance.now())
     }
     resize()
     const ro = new ResizeObserver(resize)
@@ -153,8 +157,7 @@ export default function SkyMap(props: Props) {
     let raf = 0
     let lastTime = performance.now()
     const labelAlpha = new Map<string, number>() // current opacity of each label, eased toward its target
-    const draw = (time: number) => {
-      raf = requestAnimationFrame(draw)
+    const paint = (time: number) => {
       const canvas = canvasRef.current
       if (!canvas) return
       const ctx = canvas.getContext('2d')!
@@ -298,7 +301,7 @@ export default function SkyMap(props: Props) {
       // not colliding with a more important label.
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.textAlign = 'center'
-      const dt = Math.min(0.05, (time - lastTime) / 1000)
+      const dt = Math.max(0, Math.min(0.05, (time - lastTime) / 1000))
       lastTime = time
       const ease = reduced.matches ? 1 : 1 - Math.exp(-dt * 9)
       const R = Math.min(w, h) * 0.55
@@ -376,8 +379,16 @@ export default function SkyMap(props: Props) {
         })
       }
     }
-    raf = requestAnimationFrame(draw)
-    return () => cancelAnimationFrame(raf)
+    paintRef.current = paint
+    const loop = (time: number) => {
+      raf = requestAnimationFrame(loop)
+      paint(time)
+    }
+    raf = requestAnimationFrame(loop)
+    return () => {
+      cancelAnimationFrame(raf)
+      paintRef.current = null
+    }
   }, [])
 
   return <canvas ref={canvasRef} className="sky-canvas" />
