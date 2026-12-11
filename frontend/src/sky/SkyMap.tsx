@@ -160,6 +160,18 @@ export default function SkyMap(props: Props) {
     let raf = 0
     let lastTime = performance.now()
     const labelAlpha = new Map<string, number>() // current opacity of each label, eased toward its target
+    // Focus highlights (a node's links, the selection ring) fade in and out instead of switching in one
+    // frame: deselecting used to drop the lit links at once, which read as a black flash.
+    const focusW = new Map<string, number>() // selected/hovered node -> weight of its lit links
+    const ringW = new Map<string, number>() // selected node -> weight of its dashed ring
+    const fade = (m: Map<string, number>, active: (string | null)[], k: number) => {
+      for (const id of active) if (id && !m.has(id)) m.set(id, 0)
+      for (const [id, v] of m) {
+        const next = v + ((active.includes(id) ? 1 : 0) - v) * k
+        if (next < 0.01 && !active.includes(id)) m.delete(id)
+        else m.set(id, next)
+      }
+    }
     const paint = (time: number) => {
       const canvas = canvasRef.current
       if (!canvas) return
@@ -184,6 +196,13 @@ export default function SkyMap(props: Props) {
         if (matches) return matches.has(id) ? 1 : 0.1
         return 1
       }
+
+      const dt = Math.max(0, Math.min(0.05, (time - lastTime) / 1000))
+      lastTime = time
+      const ease = reduced.matches ? 1 : 1 - Math.exp(-dt * 9)
+      fade(focusW, [selectedId, hover], ease)
+      fade(ringW, [selectedId], ease)
+      const focusOf = (src: string, dst: string) => Math.max(focusW.get(src) ?? 0, focusW.get(dst) ?? 0)
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       const bg = ctx.createRadialGradient(w * 0.6, 0, 0, w * 0.6, 0, Math.max(w, h))
@@ -233,26 +252,34 @@ export default function SkyMap(props: Props) {
         const b = layout.placed.get(e.target)
         if (!a || !b) continue
         const starLine = e.type === 'depends_on' && isStarish(a) && isStarish(b)
-        const focused = focusSet.has(e.source) && focusSet.has(e.target) && (e.source === selectedId || e.target === selectedId || e.source === hover || e.target === hover)
-        if (!starLine && !focused && !showAllLinks) continue
+        const fw = focusOf(e.source, e.target) // 0..1, eased
+        if (!starLine && fw < 0.01 && !showAllLinks) continue
         const al = Math.min(alphaOf(e.source), alphaOf(e.target))
-        if (focused) {
-          ctx.strokeStyle = `rgba(${EDGE_COLOR[e.type]},${0.85 * al})`
-          ctx.lineWidth = 1.6 / t.k
-        } else if (starLine) {
-          const col = colorOf.get(a.node.chapter_id ?? '') ?? '255,255,255'
-          ctx.strokeStyle = `rgba(${col},${0.35 * al})`
-          ctx.lineWidth = 1 / t.k
-        } else {
-          ctx.strokeStyle = `rgba(${EDGE_COLOR[e.type]},${0.16 * al})`
-          ctx.lineWidth = 0.8 / t.k
-        }
         ctx.setLineDash(e.type === 'related_to' ? [4 / t.k, 4 / t.k] : [])
-        ctx.beginPath()
-        ctx.moveTo(a.x, a.y)
-        ctx.lineTo(b.x, b.y)
-        ctx.stroke()
-        if (focused && e.type === 'depends_on') arrow(ctx, a, b, t.k)
+        // Resting line (constellation line, or faint link with "show all links"), faded out under the focus.
+        if ((starLine || showAllLinks) && fw < 0.99) {
+          if (starLine) {
+            const col = colorOf.get(a.node.chapter_id ?? '') ?? '255,255,255'
+            ctx.strokeStyle = `rgba(${col},${0.35 * al * (1 - fw)})`
+            ctx.lineWidth = 1 / t.k
+          } else {
+            ctx.strokeStyle = `rgba(${EDGE_COLOR[e.type]},${0.16 * al * (1 - fw)})`
+            ctx.lineWidth = 0.8 / t.k
+          }
+          ctx.beginPath()
+          ctx.moveTo(a.x, a.y)
+          ctx.lineTo(b.x, b.y)
+          ctx.stroke()
+        }
+        if (fw >= 0.01) {
+          ctx.strokeStyle = `rgba(${EDGE_COLOR[e.type]},${0.85 * al * fw})`
+          ctx.lineWidth = 1.6 / t.k
+          ctx.beginPath()
+          ctx.moveTo(a.x, a.y)
+          ctx.lineTo(b.x, b.y)
+          ctx.stroke()
+          if (e.type === 'depends_on') arrow(ctx, a, b, t.k) // inherits the faded strokeStyle
+        }
       }
       ctx.setLineDash([])
 
@@ -286,7 +313,9 @@ export default function SkyMap(props: Props) {
           ctx.arc(p.x, p.y, p.r + 4 / t.k + 2, 0, Math.PI * 2)
           ctx.stroke()
         }
-        if (p.node.id === selectedId) {
+        const rw = ringW.get(p.node.id) ?? 0
+        if (rw >= 0.01) {
+          ctx.globalAlpha = a * rw
           ctx.strokeStyle = '#ffffff'
           ctx.lineWidth = 1.5 / t.k
           ctx.setLineDash([4 / t.k, 3 / t.k])
@@ -304,9 +333,6 @@ export default function SkyMap(props: Props) {
       // not colliding with a more important label.
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.textAlign = 'center'
-      const dt = Math.max(0, Math.min(0.05, (time - lastTime) / 1000))
-      lastTime = time
-      const ease = reduced.matches ? 1 : 1 - Math.exp(-dt * 9)
       const R = Math.min(w, h) * 0.55
       const labels: Label[] = []
       const visible = (x: number, y: number) => x > -80 && y > -40 && x < w + 80 && y < h + 40
