@@ -1,10 +1,24 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useReveal } from '../reveal'
 import type { Body, RunBundle } from '../types'
 import { BODY_LABEL, matchesQuery, studyPath, useProgress } from '../study'
 import { layoutSky } from './layout'
 import NodePanel from './NodePanel'
 import SkyMap from './SkyMap'
+
+const PANEL_WIDTH = 420 // matches .panel-dock in index.css
+const NARROW = '(max-width: 900px)' // panel docks at the bottom instead of the right
+
+function useNarrow() {
+  const [narrow, setNarrow] = useState(() => window.matchMedia(NARROW).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(NARROW)
+    const on = () => setNarrow(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+  return narrow
+}
 
 const BODIES: Body[] = ['star', 'planet', 'moon', 'comet', 'dim_star']
 type ProgressFilter = 'all' | 'todo' | 'review' | 'learned'
@@ -17,6 +31,13 @@ export default function ConstellationView({ run }: { run: RunBundle }) {
   const { marks, mark } = useProgress(manifest.id)
 
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  // The node the panel shows. It outlives the selection while the panel slides out, so closing
+  // animates instead of blinking away; it is cleared once the slide has finished.
+  const [panelId, setPanelId] = useState<string | null>(null)
+  const select = (id: string | null) => {
+    setSelectedId(id)
+    if (id) setPanelId(id)
+  }
   const [focus, setFocus] = useState<{ id: string | null; nonce: number }>({ id: null, nonce: 0 })
   const [query, setQuery] = useState('')
   const [bodies, setBodies] = useState<Set<Body>>(new Set(BODIES))
@@ -48,10 +69,11 @@ export default function ConstellationView({ run }: { run: RunBundle }) {
     [graph, query],
   )
   const path = useMemo(() => (pathFor ? studyPath(pathFor, graph.edges) : null), [pathFor, graph])
-  const selected = selectedId ? graph.nodes.find((n) => n.id === selectedId) : undefined
+  const shown = panelId ? graph.nodes.find((n) => n.id === panelId) : undefined
+  const narrow = useNarrow()
 
   const jump = (id: string) => {
-    setSelectedId(id)
+    select(id)
     setFocus((f) => ({ id, nonce: f.nonce + 1 }))
   }
   const learned = graph.nodes.filter((n) => marks[n.id] === 'learned').length
@@ -138,7 +160,8 @@ export default function ConstellationView({ run }: { run: RunBundle }) {
           path={path}
           marks={marks}
           showAllLinks={showAllLinks}
-          onSelect={setSelectedId}
+          insetRight={selectedId && !narrow ? PANEL_WIDTH : 0}
+          onSelect={select}
         />
         {path && (
           <div className="path-banner" data-avoid>
@@ -148,23 +171,30 @@ export default function ConstellationView({ run }: { run: RunBundle }) {
         )}
       </div>
 
-      {selected && (
-        <NodePanel
-          key={selected.id}
-          node={selected}
-          graph={graph}
-          manifest={manifest}
-          sections={sectionMap}
-          mark={marks[selected.id]}
-          marks={marks}
-          path={pathFor === selected.id ? path : null}
-          onMark={(p) => mark(selected.id, p)}
-          onShowPath={() => setPathFor(selected.id)}
-          onClearPath={() => setPathFor(null)}
-          onJump={jump}
-          onClose={() => setSelectedId(null)}
-        />
-      )}
+      <div
+        className={`panel-dock${selectedId ? ' open' : ''}`}
+        onTransitionEnd={(e) => {
+          if (e.target === e.currentTarget && e.propertyName === 'transform' && !selectedId) setPanelId(null)
+        }}
+      >
+        {shown && (
+          <NodePanel
+            key={shown.id}
+            node={shown}
+            graph={graph}
+            manifest={manifest}
+            sections={sectionMap}
+            mark={marks[shown.id]}
+            marks={marks}
+            path={pathFor === shown.id ? path : null}
+            onMark={(p) => mark(shown.id, p)}
+            onShowPath={() => setPathFor(shown.id)}
+            onClearPath={() => setPathFor(null)}
+            onJump={jump}
+            onClose={() => select(null)}
+          />
+        )}
+      </div>
     </div>
   )
 }

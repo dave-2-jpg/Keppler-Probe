@@ -29,6 +29,8 @@ interface Props {
   path: string[] | null
   marks: Record<string, Progress>
   showAllLinks: boolean
+  /** Width covered by the study panel on the right; fly-to centres in the visible part. */
+  insetRight: number
   onSelect: (id: string | null) => void
 }
 
@@ -134,9 +136,10 @@ export default function SkyMap(props: Props) {
     const p = props.focusId ? props.layout.placed.get(props.focusId) : undefined
     if (!p || !zoomRef.current) return
     const { w, h } = sizeRef.current
+    const visibleW = Math.max(w / 2, w - propsRef.current.insetRight)
     const from = transformRef.current
     const k1 = Math.max(from.k, 1.6)
-    const target = zoomIdentity.translate(w / 2, h / 2).scale(k1).translate(-p.x, -p.y)
+    const target = zoomIdentity.translate(visibleW / 2, h / 2).scale(k1).translate(-p.x, -p.y)
     const start = performance.now()
     let raf = 0
     const step = (now: number) => {
